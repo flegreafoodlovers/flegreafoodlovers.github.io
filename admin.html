@@ -171,6 +171,13 @@
               <strong class="kpi-card__value" id="kpiSubscribers">-</strong>
               <span class="kpi-card__meta">Contatti email attivi</span>
             </article>
+
+            <article class="kpi-card">
+              <span class="kpi-card__label">Visitatori del Sito</span>
+              <strong class="kpi-card__value" id="kpiVisitorsMonth">-</strong>
+              <span class="kpi-card__meta" id="kpiVisitorsMeta">Oggi: - &bull; Totale: -</span>
+              <span class="kpi-card__meta" id="kpiVisitorsTopPages" style="margin-top: 0.25rem; font-size: 0.75rem;"></span>
+            </article>
           </div>
 
           <!-- Stato Barra Urgente & Prossimo Evento -->
@@ -280,6 +287,13 @@
                 <div class="form-field">
                   <label for="eventCoverUrl" class="form-label">Link Locandina / Foto Copertina (Google Drive o URL diretto)</label>
                   <input type="url" id="eventCoverUrl" class="form-input" placeholder="https://drive.google.com/file/d/... oppure URL diretto">
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; margin-top: 0.45rem;">
+                    <input type="file" id="eventCoverFileInput" accept="image/*" hidden>
+                    <button type="button" id="eventCoverUploadBtn" class="btn btn--secondary btn--sm">
+                      <span>Carica foto dal dispositivo</span>
+                    </button>
+                    <span class="form-hint" id="eventCoverUploadStatus" style="margin: 0;"></span>
+                  </div>
                   <span class="form-hint">Su Google Drive imposta la condivisione su "Chiunque abbia il link".</span>
                   <img id="coverPreviewImg" class="cover-preview-img" alt="Anteprima copertina" hidden>
                 </div>

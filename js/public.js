@@ -16,12 +16,14 @@ import {
   openEventDetailsModal,
   isEventPast,
   isNoticeExpired,
+  trackAnonymousVisit,
 } from './utils.js';
 
 import {
   collection,
   doc,
   setDoc,
+  increment,
   getDocs,
   query,
   where,
@@ -43,6 +45,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initBackToTop();
 
   if (isFirebaseConfigured()) {
+    trackAnonymousVisit(db, { doc, setDoc, increment, serverTimestamp });
     await Promise.all([loadLiveNotices(), loadHeroNextEvent()]);
   } else {
     const cdTitle = document.getElementById('countdownEventTitle');
@@ -88,10 +91,11 @@ function startCountdown(targetDateStr) {
   function update() {
     const diff = targetTime - Date.now();
     if (diff <= 0) {
-      daysEl.textContent = '00';
-      hoursEl.textContent = '00';
-      minutesEl.textContent = '00';
-      secondsEl.textContent = '00';
+      const cdBox = document.getElementById('countdownBox');
+      if (cdBox) {
+        cdBox.hidden = true;
+        cdBox.style.display = 'none';
+      }
       if (countdownInterval) {
         clearInterval(countdownInterval);
         countdownInterval = null;
@@ -138,7 +142,7 @@ async function loadLiveNotices() {
         banner.classList.remove('is-empty');
         if (bannerBadge) bannerBadge.hidden = false;
         if (bannerLink) bannerLink.hidden = false;
-        bannerText.textContent = `${urgent.title}: ${urgent.message}`;
+        bannerText.textContent = (urgent.title || '').replace(/[:\s]+$/, '');
       } else {
         banner.classList.add('is-empty');
         if (bannerBadge) bannerBadge.hidden = true;
@@ -235,9 +239,13 @@ async function loadHeroNextEvent() {
   try {
     const q = query(collection(db, 'events'), orderBy('dateStart', 'asc'));
     const snap = await getDocs(q);
+    const cdBox = document.getElementById('countdownBox');
+
     if (snap.empty) {
-      const cdTitle = document.getElementById('countdownEventTitle');
-      if (cdTitle) cdTitle.textContent = 'Nuove date in arrivo';
+      if (cdBox) {
+        cdBox.hidden = true;
+        cdBox.style.display = 'none';
+      }
       return;
     }
 
@@ -250,14 +258,26 @@ async function loadHeroNextEvent() {
       }
     });
 
-    if (!allEvents.length) return;
+    if (!allEvents.length) {
+      if (cdBox) {
+        cdBox.hidden = true;
+        cdBox.style.display = 'none';
+      }
+      return;
+    }
 
     const nextIndex = allEvents.findIndex((ev) => !isEventPast(ev, now));
     if (nextIndex === -1) {
+      if (cdBox) {
+        cdBox.hidden = true;
+        cdBox.style.display = 'none';
+      }
       updateHeroSpotlight(allEvents[allEvents.length - 1], true);
-      const cdTitle = document.getElementById('countdownEventTitle');
-      if (cdTitle) cdTitle.textContent = 'Nuove date in arrivo';
     } else {
+      if (cdBox) {
+        cdBox.hidden = false;
+        cdBox.style.display = '';
+      }
       const nextEvent = allEvents[nextIndex];
       const cdTitle = document.getElementById('countdownEventTitle');
       if (cdTitle) cdTitle.textContent = nextEvent.title;

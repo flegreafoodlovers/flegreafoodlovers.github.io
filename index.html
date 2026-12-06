@@ -3,15 +3,43 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Flegrea Food Lovers (FFL) — Eventi e Sapori a Monte di Procida</title>
+  <title>Flegrea Food Lovers (FFL) — Eventi e Sapori a Monte di Procida, Campi Flegrei</title>
   <meta name="description" content="Associazione culturale e gastronomica Flegrea Food Lovers. Scopri i prossimi eventi, le degustazioni e gli incontri dedicati alla cucina dei Campi Flegrei a Monte di Procida.">
+  <link rel="canonical" href="https://flegreafoodlovers.github.io/">
 
   <!-- Open Graph Meta Tags -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Flegrea Food Lovers">
-  <meta property="og:title" content="Flegrea Food Lovers (FFL) — Eventi e Sapori a Monte di Procida">
+  <meta property="og:url" content="https://flegreafoodlovers.github.io/">
+  <meta property="og:title" content="Flegrea Food Lovers (FFL) — Eventi e Sapori a Monte di Procida, Campi Flegrei">
   <meta property="og:description" content="Associazione culturale e gastronomica Flegrea Food Lovers. Scopri i prossimi eventi, le degustazioni e gli incontri dedicati alla cucina dei Campi Flegrei a Monte di Procida.">
-  <meta property="og:image" content="assets/img/logo-ffl.png">
+  <meta property="og:image" content="https://flegreafoodlovers.github.io/assets/img/logo-ffl.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "Flegrea Food Lovers",
+        "alternateName": ["FFL", "Flegrea Food Lovers Monte di Procida"],
+        "url": "https://flegreafoodlovers.github.io/"
+      },
+      {
+        "@type": "Organization",
+        "name": "Flegrea Food Lovers",
+        "alternateName": "FFL",
+        "description": "Associazione culturale ed enogastronomica senza sede commerciale dedicata alla cucina, ai prodotti tipici e alle tradizioni di Monte di Procida e dei Campi Flegrei.",
+        "url": "https://flegreafoodlovers.github.io/",
+        "logo": "https://flegreafoodlovers.github.io/assets/img/logo-ffl.png",
+        "sameAs": [
+          "https://www.instagram.com/flegreafoodlovers?knvt=MWwwMmpjY2ZwcXIxMg==",
+          "https://www.facebook.com/flegreafoodlovers/"
+        ]
+      }
+    ]
+  }
+  </script>
 
   <!-- Google Fonts: Fraunces (Titoli) + Plus Jakarta Sans (Testi e UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,11 +49,13 @@
   <link rel="icon" type="image/png" href="assets/img/logo-ffl.png">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#4a1525">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Flegrea Food Lovers">
   <link rel="apple-touch-icon" href="assets/img/logo-ffl.png">
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/quiz.css">
 </head>
 <body>
 
@@ -188,5 +218,6 @@
   <footer class="site-footer" id="contatti"></footer>
 
   <script type="module" src="js/public.js"></script>
+  <script type="module" src="js/quiz.js"></script>
 </body>
 </html>

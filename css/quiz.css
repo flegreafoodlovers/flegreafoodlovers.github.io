@@ -1,0 +1,616 @@
+/* ==========================================================================
+   FLEGREA FOOD LOVERS (FFL) — Quizzettone ("Locandina Gastronomica Interattiva")
+   ========================================================================== */
+
+/* 1. Pulsante Trigger Flottante (basso a sinistra, stile editoriale bordeaux & oro) */
+.quiz-trigger {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 990;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 1.05rem;
+  border-radius: 999px;
+  background-color: #3A0E1A;
+  color: #FAF6F0;
+  border: 1px solid rgba(212, 154, 42, 0.5);
+  font-family: var(--font-serif);
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow:
+    inset 0 0 0 1px rgba(250, 246, 240, 0.2),
+    0 8px 24px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
+}
+
+.quiz-trigger:hover {
+  transform: translateY(-2px);
+  background-color: #471220;
+  border-color: #D49A2A;
+}
+
+.quiz-trigger__icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #D49A2A;
+  flex-shrink: 0;
+}
+
+.quiz-trigger__progress {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #D49A2A;
+}
+
+.quiz-trigger::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 246, 230, 0.28) 50%, transparent 80%);
+  transform: translateX(-180%);
+  will-change: transform;
+  animation: quizShimmer 9s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.quiz-trigger:hover::after,
+.quiz-trigger.is-completed::after {
+  animation: none;
+  display: none;
+}
+
+@keyframes quizShimmer {
+  0%, 82% {
+    transform: translateX(-180%);
+  }
+  100% {
+    transform: translateX(280%);
+  }
+}
+
+.quiz-trigger__icon {
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.quiz-trigger__badge {
+  background-color: var(--color-accent);
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 768px) {
+  .quiz-trigger {
+    bottom: 14px;
+    left: 14px;
+    padding: 0.55rem 0.9rem;
+    font-size: 0.84rem;
+  }
+}
+
+/* 2. Finestra Modale (Il "Tavolo da Gioco") */
+.quiz-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1080;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+}
+
+.quiz-modal[hidden] {
+  display: none !important;
+}
+
+.quiz-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(45, 15, 24, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.quiz-modal__dialog {
+  position: relative;
+  z-index: 2;
+  width: 94vw;
+  max-width: 540px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  background-color: #FAF6F0;
+  color: var(--color-text);
+  border-radius: 20px;
+  border: 1.5px solid var(--color-border-strong);
+  box-shadow:
+    inset 0 0 0 1px rgba(217, 107, 20, 0.22),
+    0 24px 60px rgba(35, 17, 26, 0.38);
+  padding: 1.35rem 1.35rem 1.25rem;
+  will-change: transform, opacity;
+  animation: quizModalIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes quizModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.quiz-modal__close {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  font-size: 1.35rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 5;
+  transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+}
+
+.quiz-modal__close:hover {
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+}
+
+/* 3. Schermata 1 — Benvenuto & Podio */
+.quiz-eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-accent-hover);
+  background-color: var(--color-accent-light);
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  margin-bottom: 0.5rem;
+}
+
+.quiz-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 3.5vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--color-primary);
+  margin-bottom: 0.75rem;
+  padding-right: 2rem;
+}
+
+.quiz-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.quiz-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+}
+
+.quiz-podium {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.quiz-podium__title {
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  margin-bottom: 0.55rem;
+}
+
+.quiz-podium__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.quiz-podium__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg);
+}
+
+.quiz-podium__left {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.quiz-medal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.quiz-medal--1 { background-color: #D49A2A; }
+.quiz-medal--2 { background-color: #8C9298; }
+.quiz-medal--3 { background-color: #A8714A; }
+.quiz-medal--other { background-color: var(--color-text-muted); }
+
+.quiz-podium__name {
+  font-weight: 600;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quiz-tu-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.quiz-podium__score {
+  font-weight: 700;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+.quiz-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 0.9rem;
+}
+
+.quiz-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.quiz-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.85rem;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  color: var(--color-text);
+}
+
+.quiz-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+.quiz-actions-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.quiz-actions-col .btn {
+  width: 100%;
+}
+
+/* 4. Schermata 2 — Countdown Preparatorio */
+.quiz-countdown {
+  text-align: center;
+  padding: 1.5rem 0.5rem;
+}
+
+.quiz-countdown__chapter {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-accent-hover);
+  margin-bottom: 0.35rem;
+}
+
+.quiz-countdown__title {
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  margin-bottom: 1rem;
+}
+
+.quiz-countdown__num {
+  font-family: var(--font-serif);
+  font-size: 4.25rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-primary);
+  margin-bottom: 0.75rem;
+  animation: quizPop 0.9s ease-out infinite;
+}
+
+@keyframes quizPop {
+  0% { transform: scale(0.82); opacity: 0.5; }
+  40% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.95; }
+}
+
+.quiz-countdown__sub {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+/* 5. Schermata 3 — Domande del Capitolo */
+.quiz-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-right: 2.25rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.quiz-timer-track {
+  width: 100%;
+  height: 6px;
+  background-color: var(--color-surface-alt);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 0.85rem;
+}
+
+.quiz-timer-bar {
+  height: 100%;
+  width: 100%;
+  background-color: var(--color-accent);
+  border-radius: 999px;
+  transform-origin: left center;
+  transform: scaleX(1);
+  will-change: transform;
+  transition: background-color 0.25s ease;
+}
+
+.quiz-timer-bar.is-warning {
+  background-color: #C85A17;
+}
+
+.quiz-timer-bar.is-danger {
+  background-color: #9E2A2B;
+}
+
+.quiz-question-card {
+  position: relative;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.95rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.quiz-question-card--jolly {
+  border: 2px solid #D49A2A;
+  background-color: #FFF9EC;
+}
+
+.quiz-jolly-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  background: linear-gradient(90deg, #D49A2A, #E09F3E);
+  color: #FFFFFF;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  margin-bottom: 0.45rem;
+}
+
+.quiz-question-text {
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-primary);
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.quiz-option-btn {
+  width: 100%;
+  min-height: 50px;
+  padding: 0.65rem 0.9rem;
+  text-align: left;
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease;
+}
+
+.quiz-option-btn:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-light);
+}
+
+.quiz-option-btn:disabled {
+  cursor: default;
+}
+
+.quiz-option-btn.is-correct {
+  background-color: #2E5A44;
+  border-color: #2E5A44;
+  color: #FFFFFF;
+}
+
+.quiz-option-btn.is-wrong {
+  background-color: #9E2A2B;
+  border-color: #9E2A2B;
+  color: #FFFFFF;
+  animation: quizShake 0.35s ease-in-out;
+}
+
+@keyframes quizShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.quiz-points-pop {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #2E5A44;
+  background-color: #E7F3EC;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  margin-bottom: 0.45rem;
+}
+
+.quiz-curiosity {
+  background-color: var(--color-surface-alt);
+  border-left: 4px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 0.85rem;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--color-text);
+  margin-bottom: 0.75rem;
+}
+
+/* Mini-coriandoli CSS su Jolly indovinata */
+.quiz-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.quiz-confetti span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  animation: quizConfettiBurst 0.85s ease-out forwards;
+}
+
+@keyframes quizConfettiBurst {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--tx), var(--ty)) rotate(240deg) scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* 6. Schermata 4 — Riepilogo Fine Capitolo */
+.quiz-summary {
+  text-align: center;
+  padding-top: 0.35rem;
+}
+
+.quiz-summary__score-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  margin: 0.9rem 0;
+}
+
+.quiz-summary__stat {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 0.5rem;
+}
+
+.quiz-summary__stat-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.quiz-summary__stat-val {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz-trigger::after,
+  .quiz-countdown__num,
+  .quiz-option-btn.is-wrong,
+  .quiz-confetti span {
+    animation: none !important;
+  }
+}

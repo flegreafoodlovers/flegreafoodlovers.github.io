@@ -4,10 +4,15 @@ import {
   normalizeImageUrl,
   attachImageFallback,
   isEventPast,
+  trackAnonymousVisit,
 } from './utils.js';
 import {
   collection,
   getDocs,
+  doc,
+  setDoc,
+  increment,
+  serverTimestamp,
   query,
   orderBy,
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
@@ -70,6 +75,8 @@ async function loadGallery() {
     return;
   }
 
+  trackAnonymousVisit(db, { doc, setDoc, increment, serverTimestamp });
+
   try {
     const q = query(collection(db, 'events'), orderBy('dateStart', 'desc'));
     const snap = await getDocs(q);
@@ -88,7 +95,7 @@ async function loadGallery() {
           title: data.title || 'Evento Flegrea Food Lovers',
           location: data.location || 'Monte di Procida',
           category: data.category || 'Evento',
-          story: data.story || data.recap || data.description || '',
+          story: (data.story || data.recap || '').trim(),
           dateObj: startDate,
           year: startDate ? String(startDate.getFullYear()) : 'Archivio',
           photos,

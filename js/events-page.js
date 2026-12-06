@@ -14,11 +14,16 @@ import {
   openEventDetailsModal,
   isEventPast,
   isNoticeExpired,
+  trackAnonymousVisit,
 } from './utils.js';
 import { db, isFirebaseConfigured } from './firebase-config.js';
 import {
   collection,
   getDocs,
+  doc,
+  setDoc,
+  increment,
+  serverTimestamp,
   query,
   orderBy,
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
@@ -53,6 +58,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initBackToTop();
 
   if (isFirebaseConfigured()) {
+    trackAnonymousVisit(db, { doc, setDoc, increment, serverTimestamp });
     await Promise.all([loadUrgentBanner(), loadEventsFromFirestore()]);
   } else {
     eventsLoadError = true;

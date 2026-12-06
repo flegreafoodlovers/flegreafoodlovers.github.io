@@ -1063,3 +1063,46 @@ export function initPWAInstall() {
     footerBottom.appendChild(installBtn);
   });
 }
+
+/**
+ * Contatore visitatori anonimo senza cookie (usa sessionStorage per contare 1 visita per sessione)
+ */
+export async function trackAnonymousVisit(db, { doc, setDoc, increment, serverTimestamp }) {
+  if (!db) return;
+  try {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const monthKey = `${yyyy}-${mm}`;
+    const dayKey = `${yyyy}-${mm}-${dd}`;
+
+    const rawPath = window.location.pathname.split('/').pop() || 'index.html';
+    const pageKey = rawPath.replace(/\.html$/i, '') || 'index';
+
+    const ops = [];
+
+    if (!sessionStorage.getItem('ffl_visit_recorded')) {
+      sessionStorage.setItem('ffl_visit_recorded', '1');
+      ops.push(
+        setDoc(doc(db, 'analytics', 'totals'), { total: increment(1), updatedAt: serverTimestamp() }, { merge: true }),
+        setDoc(doc(db, 'analytics', `month_${monthKey}`), { count: increment(1), month: monthKey }, { merge: true }),
+        setDoc(doc(db, 'analytics', `day_${dayKey}`), { count: increment(1), day: dayKey }, { merge: true })
+      );
+    }
+
+    const pageSessionKey = `ffl_page_${pageKey}`;
+    if (!sessionStorage.getItem(pageSessionKey)) {
+      sessionStorage.setItem(pageSessionKey, '1');
+      ops.push(
+        setDoc(doc(db, 'analytics', 'pages'), { [pageKey]: increment(1) }, { merge: true })
+      );
+    }
+
+    if (ops.length > 0) {
+      await Promise.all(ops);
+    }
+  } catch (err) {
+    // Silenzioso: non blocca mai la navigazione pubblica
+  }
+}

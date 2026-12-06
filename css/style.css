@@ -13,6 +13,7 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
+  overflow-x: clip;
 }
 
 body {
@@ -22,7 +23,7 @@ body {
   font-size: var(--text-base);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 img {
@@ -83,6 +84,24 @@ input {
   display: flex;
   align-items: center;
   gap: 0.65rem;
+  min-width: 0;
+  flex: 1;
+}
+
+#urgentBannerText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  #urgentBannerText {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
 }
 
 .urgent-bar__badge {
@@ -100,6 +119,8 @@ input {
   text-decoration: underline;
   text-underline-offset: 3px;
   margin-left: 0.35rem;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 /* ==========================================================================

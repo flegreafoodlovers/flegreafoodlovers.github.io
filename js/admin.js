@@ -33,6 +33,7 @@ import {
   collection,
   addDoc,
   setDoc,
+  getDoc,
   getDocs,
   deleteDoc,
   updateDoc,
@@ -323,8 +324,48 @@ function initAuthFlow() {
 }
 
 async function loadAllAdminData() {
-  await Promise.all([loadEvents(), loadNotices(), loadSubscribers()]);
+  await Promise.all([loadEvents(), loadNotices(), loadSubscribers(), loadAnalytics()]);
   renderOverview();
+}
+
+async function loadAnalytics() {
+  const monthEl = document.getElementById('kpiVisitorsMonth');
+  const metaEl = document.getElementById('kpiVisitorsMeta');
+  const pagesEl = document.getElementById('kpiVisitorsTopPages');
+  if (!monthEl) return;
+
+  try {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+
+    const [totalsSnap, monthSnap, daySnap, pagesSnap] = await Promise.all([
+      getDoc(doc(db, 'analytics', 'totals')),
+      getDoc(doc(db, 'analytics', `month_${yyyy}-${mm}`)),
+      getDoc(doc(db, 'analytics', `day_${yyyy}-${mm}-${dd}`)),
+      getDoc(doc(db, 'analytics', 'pages')),
+    ]);
+
+    const totalCount = totalsSnap.exists() ? (totalsSnap.data().total || 0) : 0;
+    const monthCount = monthSnap.exists() ? (monthSnap.data().count || 0) : 0;
+    const dayCount = daySnap.exists() ? (daySnap.data().count || 0) : 0;
+
+    monthEl.textContent = String(monthCount);
+    if (metaEl) metaEl.textContent = `Oggi: ${dayCount} • Totale: ${totalCount}`;
+
+    if (pagesEl && pagesSnap.exists()) {
+      const entries = Object.entries(pagesSnap.data())
+        .filter(([, v]) => typeof v === 'number')
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3);
+      if (entries.length) {
+        pagesEl.textContent = `Top: ${entries.map(([k, v]) => `${k} (${v})`).join(', ')}`;
+      }
+    }
+  } catch (err) {
+    console.warn('Errore caricamento analytics:', err);
+  }
 }
 
 /* 3. Aggiornamento Panoramica & Contatori Sidebar */
@@ -1331,6 +1372,77 @@ function initSubscriberExports() {
     a.click();
     URL.revokeObjectURL(url);
   });
+}
+
+function compressImageForDrive(file, maxDim = 1600, quality = 0.85) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Impossibile leggere il file immagine.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('File immagine non valido.'));
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width >= height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        const base64 = dataUrl.split(',')[1] || '';
+        const cleanName = (file.name || 'foto.jpg').replace(/\.[^.]+$/, '') + '.jpg';
+        resolve({ base64, mimeType: 'image/jpeg', fileName: cleanName });
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadImageToDrive(file) {
+  const endpointUrl =
+    localStorage.getItem(AI_ENDPOINT_STORAGE_KEY) ||
+    document.getElementById('aiProxyUrl')?.value?.trim() ||
+    '';
+  if (!endpointUrl) {
+    throw new Error('Configura prima l’URL dello script Google Apps Script nella scheda "Importa da Facebook (AI)".');
+  }
+  if (!auth.currentUser) {
+    throw new Error('Sessione scaduta: effettua nuovamente il login.');
+  }
+
+  const idToken = await auth.currentUser.getIdToken(true);
+  const { base64, mimeType, fileName } = await compressImageForDrive(file);
+
+  const response = await fetch(endpointUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      action: 'uploadImage',
+      idToken,
+      imageBase64: base64,
+      imageMimeType: mimeType,
+      fileName,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Errore HTTP ${response.status} durante il caricamento su Drive.`);
+  }
+  const result = await response.json();
+  if (!result || !result.ok || !result.url) {
+    throw new Error(result?.error || 'Risposta non valida dallo script Google Drive.');
+  }
+  return result.url;
 }
 
 function showFeedback(el, message, type) {
