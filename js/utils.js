@@ -1065,7 +1065,15 @@ export function initPWAInstall() {
 }
 
 /**
- * Contatore visitatori anonimo senza cookie (usa sessionStorage per contare 1 visita per sessione)
+ * Contatore visitatori anonimo senza cookie.
+ * Conta 1 visita per dispositivo/browser al giorno: la data dell'ultima
+ * visita è salvata in localStorage, quindi ricaricare la pagina, aprire
+ * una nuova scheda o chiudere e riaprire il browser lo stesso giorno
+ * NON incrementa più il contatore. Il giorno dopo conta di nuovo.
+ * Dispositivi diversi (o browser diversi) hanno localStorage diversi,
+ * quindi contano come visitatori diversi, come richiesto.
+ * Prima usava sessionStorage (1 visita per sessione): bastava chiudere
+ * la scheda per contare di nuovo, ed è quello che gonfiava il contatore.
  */
 export async function trackAnonymousVisit(db, { doc, setDoc, increment, serverTimestamp }) {
   if (!db) return;
@@ -1082,8 +1090,18 @@ export async function trackAnonymousVisit(db, { doc, setDoc, increment, serverTi
 
     const ops = [];
 
-    if (!sessionStorage.getItem('ffl_visit_recorded')) {
-      sessionStorage.setItem('ffl_visit_recorded', '1');
+    // 1 visita al giorno per dispositivo/browser
+    const visitKey = 'ffl_visit_day';
+    let alreadyCountedToday = false;
+    try {
+      alreadyCountedToday = localStorage.getItem(visitKey) === dayKey;
+      if (!alreadyCountedToday) localStorage.setItem(visitKey, dayKey);
+    } catch (e) {
+      // localStorage non disponibile (navigazione privata): ripiega su sessione
+      alreadyCountedToday = !!sessionStorage.getItem('ffl_visit_recorded');
+      if (!alreadyCountedToday) sessionStorage.setItem('ffl_visit_recorded', '1');
+    }
+    if (!alreadyCountedToday) {
       ops.push(
         setDoc(doc(db, 'analytics', 'totals'), { total: increment(1), updatedAt: serverTimestamp() }, { merge: true }),
         setDoc(doc(db, 'analytics', `month_${monthKey}`), { count: increment(1), month: monthKey }, { merge: true }),
@@ -1091,9 +1109,17 @@ export async function trackAnonymousVisit(db, { doc, setDoc, increment, serverTi
       );
     }
 
-    const pageSessionKey = `ffl_page_${pageKey}`;
-    if (!sessionStorage.getItem(pageSessionKey)) {
-      sessionStorage.setItem(pageSessionKey, '1');
+    // 1 visualizzazione pagina al giorno per dispositivo/browser
+    const pageDayKey = `ffl_page_${pageKey}_${dayKey}`;
+    let pageAlreadyCounted = false;
+    try {
+      pageAlreadyCounted = !!localStorage.getItem(pageDayKey);
+      if (!pageAlreadyCounted) localStorage.setItem(pageDayKey, '1');
+    } catch (e) {
+      pageAlreadyCounted = !!sessionStorage.getItem(`ffl_page_${pageKey}`);
+      if (!pageAlreadyCounted) sessionStorage.setItem(`ffl_page_${pageKey}`, '1');
+    }
+    if (!pageAlreadyCounted) {
       ops.push(
         setDoc(doc(db, 'analytics', 'pages'), { [pageKey]: increment(1) }, { merge: true })
       );
