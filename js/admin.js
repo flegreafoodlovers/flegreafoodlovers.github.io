@@ -849,6 +849,7 @@ function initGalleryFilters() {
 }
 
 function renderGalleryAlbumsList() {
+  ensureDriveEndpointField();
   const list = document.getElementById('adminGalleryList');
   if (!list) return;
   list.innerHTML = '';
@@ -1000,12 +1001,9 @@ function renderGalleryAlbumsList() {
         return;
       }
       // Controllo endpoint PRIMA di comprimere / caricare
-      const endpointOk =
-        localStorage.getItem(AI_ENDPOINT_STORAGE_KEY) ||
-        document.getElementById('aiEndpointUrl')?.value?.trim() ||
-        '';
+      const endpointOk = getDriveEndpointUrl();
       if (!endpointOk) {
-        statusMsg.textContent = 'Endpoint Apps Script non configurato: vai in Importa da Facebook (AI), incolla l’URL /exec e riprova.';
+        statusMsg.textContent = 'Endpoint Drive non configurato: in Galleria Foto, campo "Endpoint Drive (upload foto)", incolla l’URL /exec dello script Code.gs.';
         fileInput.value = '';
         return;
       }
@@ -1026,7 +1024,7 @@ function renderGalleryAlbumsList() {
           uploaded.length > 0
             ? `Caricate ${uploaded.length}/${files.length} foto su Google Drive.` +
               (failed.length > 0 ? ` ${failed.length} non riuscite: ${failed.join('; ')}` : '')
-            : `Nessuna foto caricata. ${failed[0] || 'Verifica l’URL Endpoint Apps Script nella scheda Importa da Facebook (AI).'}`;
+            : `Nessuna foto caricata. ${failed[0] || 'Verifica l’URL nel campo “Endpoint Drive (upload foto)” in alto nella Galleria.'}`;
         if (failed.length > 0) console.warn('Upload foto non riusciti:', failed);
       } catch (err) {
         statusMsg.textContent = err.message || 'Errore durante il caricamento.';
@@ -1520,13 +1518,9 @@ function compressImageForDrive(file, maxDim = 1600, quality = 0.85) {
 }
 
 async function uploadImageToDrive(file) {
-  const endpointUrl =
-    localStorage.getItem(AI_ENDPOINT_STORAGE_KEY) ||
-    document.getElementById('aiEndpointUrl')?.value?.trim() ||
-    document.getElementById('aiProxyUrl')?.value?.trim() ||
-    '';
+  const endpointUrl = getDriveEndpointUrl();
   if (!endpointUrl) {
-    throw new Error('Configura prima l’URL dello script Google Apps Script nella scheda "Importa da Facebook (AI)".');
+    throw new Error('Configura prima l’URL Drive: in Galleria Foto, campo "Endpoint Drive (upload foto)", incolla l’URL /exec dello script Code.gs.');
   }
   if (!auth.currentUser) {
     throw new Error('Sessione scaduta: effettua nuovamente il login.');
@@ -1603,6 +1597,51 @@ function showFeedback(el, message, type) {
    ========================================================================== */
 
 const AI_ENDPOINT_STORAGE_KEY = 'ffl_ai_endpoint_url';
+
+// Endpoint Drive fisso nel codice: vale per tutti i dispositivi,
+// non va più incollato su ogni browser. Cartella Drive: quella
+// impostata nello script (DRIVE_FOLDER_ID).
+const DRIVE_ENDPOINT_URL = 'https://script.google.com/macros/s/AKfycbxdFsQXabOoj8jFZG05Xlny94vnfgBG3pu4ZPxDk_U_uzDjhYmgPCMP8GvE-7K0p-qJiw/exec';
+const DRIVE_ENDPOINT_STORAGE_KEY = 'ffl_drive_endpoint_url';
+
+function getDriveEndpointUrl() {
+  return (
+    DRIVE_ENDPOINT_URL ||
+    localStorage.getItem(DRIVE_ENDPOINT_STORAGE_KEY) ||
+    document.getElementById('driveEndpointUrl')?.value?.trim() ||
+    localStorage.getItem(AI_ENDPOINT_STORAGE_KEY) ||
+    document.getElementById('aiEndpointUrl')?.value?.trim() ||
+    document.getElementById('aiProxyUrl')?.value?.trim() ||
+    ''
+  );
+}
+
+function ensureDriveEndpointField() {
+  if (document.getElementById('driveEndpointUrl')) return;
+  const filterBar = document.getElementById('adminGalleryFilterBar');
+  if (!filterBar || !filterBar.parentNode) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'form-field';
+  const label = document.createElement('label');
+  label.className = 'form-label';
+  label.textContent = 'Endpoint Drive (upload foto)';
+  label.htmlFor = 'driveEndpointUrl';
+  const input = document.createElement('input');
+  input.type = 'url';
+  input.id = 'driveEndpointUrl';
+  input.className = 'form-input';
+  input.placeholder = 'URL /exec dello script Drive (Code.gs)';
+  input.autocomplete = 'off';
+  input.value = getDriveEndpointUrl();
+  input.addEventListener('input', () => {
+    localStorage.setItem(DRIVE_ENDPOINT_STORAGE_KEY, input.value.trim());
+  });
+  const hint = document.createElement('p');
+  hint.className = 'form-hint';
+  hint.textContent = 'Indirizzo già impostato nel codice, vale per tutti i dispositivi. Modificalo solo se cambia lo script Drive.';
+  wrap.append(label, input, hint);
+  filterBar.parentNode.insertBefore(wrap, filterBar);
+}
 const AI_MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 
 function initAiAssistant() {
