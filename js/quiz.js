@@ -316,37 +316,30 @@ async function syncScoreToFirestore() {
 }
 
 function updateTriggerBadge() {
-  const trigger = document.getElementById('quizTriggerBtn');
-  if (!trigger) return;
+  // Il pulsante flottante è stato rimosso: il quiz si avvia solo dalla
+  // sezione in home (#quizHomeBtn). Aggiorna testo e progresso lì.
+  const homeBtn = document.getElementById('quizHomeBtn');
+  if (!homeBtn) return;
   const doneCount = quizState.completedChapters.length;
-  trigger.classList.toggle('is-completed', doneCount >= QUIZ_CHAPTERS.length);
-  const badge = trigger.querySelector('.quiz-trigger__badge');
-  if (badge) badge.remove();
+  const label = document.getElementById('quizHomeBtnLabel');
+  const progress = document.getElementById('quizHomeProgress');
+  if (doneCount >= QUIZ_CHAPTERS.length) {
+    if (label) label.textContent = 'Rigioca a Flegrea Quiz';
+    if (progress) progress.textContent = `Completato! ${quizState.totalScore} pt totali — rigioca da capo o migliora il punteggio.`;
+  } else if (doneCount > 0) {
+    if (label) label.textContent = `Riprendi Flegrea Quiz — Capitolo ${doneCount + 1}`;
+    if (progress) progress.textContent = `${doneCount} di ${QUIZ_CHAPTERS.length} capitoli completati • ${quizState.totalScore} pt — il progresso è salvato.`;
+  } else {
+    if (label) label.textContent = 'Avvia Flegrea Quiz';
+    if (progress) progress.textContent = 'Il tuo progresso viene salvato: puoi riprendere da dove eri rimasto.';
+  }
 }
 
 function createTriggerAndModal() {
-  if (document.getElementById('quizTriggerBtn')) return;
-
-  const trigger = document.createElement('button');
-  trigger.type = 'button';
-  trigger.id = 'quizTriggerBtn';
-  trigger.className = 'quiz-trigger';
-  trigger.setAttribute('aria-label', 'Apri il Quizzettone dei Campi Flegrei');
-  trigger.innerHTML = `
-    <span class="quiz-trigger__icon-wrap" aria-hidden="true">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M9 18h6"></path>
-        <path d="M10 22h4"></path>
-        <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"></path>
-        <path d="M10.5 7.5a1.5 1.5 0 0 1 2.8.7c0 1-1.3 1.3-1.3 2.3"></path>
-        <circle cx="12" cy="12.5" r="0.5" fill="currentColor"></circle>
-      </svg>
-    </span>
-    <span>FlegreaQuiz!</span>
-  `;
-  trigger.addEventListener('click', openQuizModal);
-  document.body.appendChild(trigger);
-  updateTriggerBadge();
+  // Niente più pulsante flottante in basso a sinistra: il quiz si apre
+  // solo dal tasto "Avvia Flegrea Quiz" nella sezione in home (index.html).
+  // Sulle altre pagine pubbliche non compare più nulla.
+  if (document.getElementById('quizModal')) return;
 
   const modal = document.createElement('div');
   modal.id = 'quizModal';
@@ -369,6 +362,13 @@ function createTriggerAndModal() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !modal.hidden) closeQuizModal();
   });
+
+  // Tasto in home (e qualsiasi altro elemento con data-quiz-open)
+  document.getElementById('quizHomeBtn')?.addEventListener('click', openQuizModal);
+  document.querySelectorAll('[data-quiz-open]').forEach((el) => {
+    el.addEventListener('click', openQuizModal);
+  });
+  updateTriggerBadge();
 }
 
 function openQuizModal() {

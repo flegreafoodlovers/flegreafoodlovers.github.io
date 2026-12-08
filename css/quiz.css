@@ -614,3 +614,85 @@
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   3. Sezione Quiz in home (al posto del pulsante flottante)
+   Card bianca su fondo sabbia, bordo oro in alto, in stile FFL.
+   ========================================================================== */
+.quiz-home {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: 4px solid #D49A2A;
+  border-radius: var(--radius-lg);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  box-shadow: var(--shadow-card);
+}
+
+.quiz-home__body {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.quiz-home__title {
+  font-family: var(--font-serif);
+  font-size: var(--text-h2);
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--color-primary);
+  margin: 0.35rem 0 0.6rem;
+}
+
+.quiz-home__text {
+  color: var(--color-text-muted);
+  max-width: 58ch;
+  margin-bottom: 1rem;
+}
+
+.quiz-home__cta {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6rem;
+}
+
+.quiz-home__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  font-size: 1.05rem;
+  padding: 0.9rem 1.6rem;
+  box-shadow: 0 8px 24px rgba(71, 34, 53, 0.18);
+}
+
+.quiz-home__btn:hover {
+  transform: translateY(-2px);
+}
+
+.quiz-home__progress {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  text-align: center;
+  max-width: 280px;
+  margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+  .quiz-home__cta {
+    width: 100%;
+  }
+
+  .quiz-home__btn {
+    width: 100%;
+  }
+
+  .quiz-home__progress {
+    max-width: none;
+  }
+}
