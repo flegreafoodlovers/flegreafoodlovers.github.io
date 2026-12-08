@@ -969,9 +969,12 @@ function renderGalleryAlbumsList() {
     // come fallback per i link Drive già esistenti.
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
-    fileInput.accept = 'image/*';
+    fileInput.accept = 'image/*,image/heic,image/heif';
     fileInput.multiple = true;
-    fileInput.hidden = true;
+    // NON usare hidden / display:none: su iOS Safari il change event
+    // di un input nascosto può non scattare dopo la selezione.
+    // Lo rendiamo invisibile ma presente nel layout.
+    fileInput.style.cssText = 'position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none;';
 
     const deviceUploadBtn = document.createElement('button');
     deviceUploadBtn.type = 'button';
@@ -981,9 +984,29 @@ function renderGalleryAlbumsList() {
     deviceUploadBtn.addEventListener('click', () => fileInput.click());
 
     fileInput.addEventListener('change', async () => {
-      const files = Array.from(fileInput.files || []).filter((f) => f.type.startsWith('image/'));
+      // Feedback immediato, prima di qualsiasi lavoro pesante:
+      // se qui non compare nulla, il change event non è scattato.
+      const picked = Array.from(fileInput.files || []);
+      statusMsg.textContent = picked.length > 0
+        ? `Selezionate ${picked.length} foto, avvio caricamento...`
+        : 'Nessuna foto selezionata.';
+      if (picked.length === 0) return;
+      // Lascia il tempo al browser di mostrare il messaggio
+      await new Promise((r) => setTimeout(r, 50));
+      const files = picked.filter((f) => !f.type || f.type.startsWith('image/') || /heic|heif/i.test(f.name || ''));
       if (files.length === 0) {
-        statusMsg.textContent = 'Seleziona almeno una foto.';
+        statusMsg.textContent = `Selezionate ${picked.length} foto ma nessuna riconosciuta come immagine (tipo: ${picked.map((f) => f.type || 'sconosciuto').join(', ')}).`;
+        fileInput.value = '';
+        return;
+      }
+      // Controllo endpoint PRIMA di comprimere / caricare
+      const endpointOk =
+        localStorage.getItem(AI_ENDPOINT_STORAGE_KEY) ||
+        document.getElementById('aiEndpointUrl')?.value?.trim() ||
+        '';
+      if (!endpointOk) {
+        statusMsg.textContent = 'Endpoint Apps Script non configurato: vai in Importa da Facebook (AI), incolla l’URL /exec e riprova.';
+        fileInput.value = '';
         return;
       }
       deviceUploadBtn.disabled = true;
@@ -1461,8 +1484,15 @@ function compressImageForDrive(file, maxDim = 1600, quality = 0.85) {
     reader.onerror = () => reject(new Error('Impossibile leggere il file immagine.'));
     reader.onload = () => {
       const img = new Image();
-      img.onerror = () => reject(new Error('File immagine non valido.'));
+      const loadTimer = setTimeout(() => {
+        reject(new Error('Immagine non leggibile in tempo (forse HEIC / foto solo su iCloud non ancora scaricata). Prova a scaricare la foto sul dispositivo e riprova.'));
+      }, 15000);
+      img.onerror = () => {
+        clearTimeout(loadTimer);
+        reject(new Error('File immagine non valido.'));
+      };
       img.onload = () => {
+        clearTimeout(loadTimer);
         let { width, height } = img;
         if (width > maxDim || height > maxDim) {
           if (width >= height) {
@@ -1503,7 +1533,20 @@ async function uploadImageToDrive(file) {
   }
 
   const idToken = await auth.currentUser.getIdToken(true);
-  const { base64, mimeType, fileName } = await compressImageForDrive(file);
+  let base64;
+  let mimeType;
+  let fileName;
+  try {
+    ({ base64, mimeType, fileName } = await compressImageForDrive(file));
+  } catch (compressErr) {
+    // Fallback per HEIC / formati che il canvas non riesce a leggere:
+    // invia il file originale così com'è, Drive lo gestirà.
+    console.warn('Compressione non riuscita, invio originale:', compressErr);
+    const readResult = await readFileAsBase64(file);
+    base64 = readResult.base64;
+    mimeType = readResult.mimeType || file.type || 'image/jpeg';
+    fileName = file.name || 'foto.jpg';
+  }
 
   const response = await fetch(endpointUrl, {
     method: 'POST',
