@@ -510,7 +510,7 @@ function initEventForm() {
       coverUploadBtn.disabled = true;
       if (coverStatus) coverStatus.textContent = 'Caricamento su Google Drive...';
       try {
-        const url = await uploadImageToDrive(file);
+        const url = await uploadImageToDrive(file, document.getElementById('eventTitle')?.value?.trim() || '');
         coverInput.value = url;
         coverInput.dispatchEvent(new Event('input'));
         if (coverStatus) coverStatus.textContent = 'Foto caricata su Google Drive.';
@@ -1012,7 +1012,7 @@ function renderGalleryAlbumsList() {
       try {
         const { uploaded, failed } = await uploadMultipleImagesToDrive(files, (i, total, name) => {
           statusMsg.textContent = `Caricamento su Drive ${i}/${total}: ${name}...`;
-        });
+        }, ev.title);
         if (uploaded.length > 0) {
           await updateDoc(doc(db, 'events', id), {
             gallery: arrayUnion(...uploaded),
@@ -1069,7 +1069,7 @@ function renderGalleryAlbumsList() {
 
     const deviceHint = document.createElement('p');
     deviceHint.className = 'form-hint';
-    deviceHint.textContent = 'Dal dispositivo puoi selezionare più foto insieme: vengono compresse e caricate automaticamente sul tuo Google Drive, poi collegate a questo album.';
+    deviceHint.textContent = 'Dal dispositivo puoi selezionare più foto insieme: vengono compresse e caricate automaticamente sul tuo Google Drive, nella cartella con il nome di questo evento, poi collegate a questo album.';
 
     if (isPast && photos.length > 0) {
       const openPublicBtn = document.createElement('a');
@@ -1517,7 +1517,7 @@ function compressImageForDrive(file, maxDim = 1600, quality = 0.85) {
   });
 }
 
-async function uploadImageToDrive(file) {
+async function uploadImageToDrive(file, folderName) {
   const endpointUrl = getDriveEndpointUrl();
   if (!endpointUrl) {
     throw new Error('Configura prima l’URL Drive: in Galleria Foto, campo "Endpoint Drive (upload foto)", incolla l’URL /exec dello script Code.gs.');
@@ -1551,6 +1551,10 @@ async function uploadImageToDrive(file) {
       imageBase64: base64,
       imageMimeType: mimeType,
       fileName,
+      // Cartella Drive dell'evento: lo script crea la sottocartella
+      // con questo nome dentro la cartella principale, se non esiste.
+      folderName: (folderName || '').trim(),
+      eventName: (folderName || '').trim(),
     }),
   });
 
@@ -1568,7 +1572,7 @@ async function uploadImageToDrive(file) {
    Restituisce { uploaded: string[], failed: string[] }.
    Sequenziale, non in parallelo: Apps Script ha limiti di quota
    e un upload alla volta è più affidabile su mobile. */
-async function uploadMultipleImagesToDrive(files, onProgress) {
+async function uploadMultipleImagesToDrive(files, onProgress, folderName) {
   const uploaded = [];
   const failed = [];
   for (let i = 0; i < files.length; i++) {
@@ -1577,7 +1581,7 @@ async function uploadMultipleImagesToDrive(files, onProgress) {
       onProgress(i + 1, files.length, file.name);
     }
     try {
-      const url = await uploadImageToDrive(file);
+      const url = await uploadImageToDrive(file, folderName);
       uploaded.push(normalizeImageUrl(url));
     } catch (err) {
       failed.push(`${file.name}: ${err.message || 'Errore caricamento.'}`);
