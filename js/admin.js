@@ -1602,6 +1602,19 @@ function showFeedback(el, message, type) {
 
 const AI_ENDPOINT_STORAGE_KEY = 'ffl_ai_endpoint_url';
 
+// Endpoint AI fisso nel codice: stesso script /exec di Drive,
+// vale per tutti i dispositivi, non va più incollato su ogni browser.
+const AI_ENDPOINT_URL = 'https://script.google.com/macros/s/AKfycbxdFsQXabOoj8jFZG05Xlny94vnfgBG3pu4ZPxDk_U_uzDjhYmgPCMP8GvE-7K0p-qJiw/exec';
+
+function getAiEndpointUrl() {
+  return (
+    AI_ENDPOINT_URL ||
+    localStorage.getItem(AI_ENDPOINT_STORAGE_KEY) ||
+    document.getElementById('aiEndpointUrl')?.value?.trim() ||
+    ''
+  );
+}
+
 // Endpoint Drive fisso nel codice: vale per tutti i dispositivi,
 // non va più incollato su ogni browser. Cartella Drive: quella
 // impostata nello script (DRIVE_FOLDER_ID).
@@ -1663,7 +1676,7 @@ function initAiAssistant() {
 
   if (!endpointInput || !analyzeBtn) return;
 
-  const savedEndpoint = localStorage.getItem(AI_ENDPOINT_STORAGE_KEY);
+  const savedEndpoint = getAiEndpointUrl();
   if (savedEndpoint) {
     endpointInput.value = savedEndpoint;
   }
@@ -1702,7 +1715,7 @@ function initAiAssistant() {
   });
 
   analyzeBtn.addEventListener('click', async () => {
-    const endpointUrl = endpointInput.value.trim();
+    const endpointUrl = getAiEndpointUrl();
     const postUrl = fbUrlInput.value.trim();
     const rawText = fbTextInput.value.trim();
     const posterUrl = posterUrlInput.value.trim();
