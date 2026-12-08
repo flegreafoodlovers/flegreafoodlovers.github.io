@@ -1650,12 +1650,11 @@ function ensureDriveEndpointField() {
   input.placeholder = 'URL /exec dello script Drive (Code.gs)';
   input.autocomplete = 'off';
   input.value = getDriveEndpointUrl();
-  input.addEventListener('input', () => {
-    localStorage.setItem(DRIVE_ENDPOINT_STORAGE_KEY, input.value.trim());
-  });
+  input.readOnly = true;
+  input.title = 'Indirizzo impostato nel codice, non modificabile da qui.';
   const hint = document.createElement('p');
   hint.className = 'form-hint';
-  hint.textContent = 'Indirizzo già impostato nel codice, vale per tutti i dispositivi. Modificalo solo se cambia lo script Drive.';
+  hint.textContent = 'Indirizzo impostato nel codice, vale per tutti i dispositivi. Non modificabile da qui.';
   wrap.append(label, input, hint);
   filterBar.parentNode.insertBefore(wrap, filterBar);
 }
@@ -1680,10 +1679,11 @@ function initAiAssistant() {
   if (savedEndpoint) {
     endpointInput.value = savedEndpoint;
   }
-
-  endpointInput.addEventListener('input', () => {
-    localStorage.setItem(AI_ENDPOINT_STORAGE_KEY, endpointInput.value.trim());
-  });
+  // Campo bloccato: l'endpoint è fissato nel codice, l'admin non può
+  // modificarlo dall'interfaccia (anche se lo cambiasse, il codice
+  // userebbe comunque quello fisso).
+  endpointInput.readOnly = true;
+  endpointInput.title = 'Indirizzo impostato nel codice, non modificabile da qui.';
 
   posterFileInput.addEventListener('change', () => {
     const file = posterFileInput.files && posterFileInput.files[0];
