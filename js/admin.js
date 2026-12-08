@@ -497,6 +497,32 @@ function initEventForm() {
     }
   });
 
+  // Upload copertina dal dispositivo: usa lo stesso ponte Apps Script
+  // già usato per le foto (uploadImageToDrive) e imposta l'URL nel campo.
+  const coverUploadBtn = document.getElementById('eventCoverUploadBtn');
+  const coverFileInput = document.getElementById('eventCoverFileInput');
+  const coverStatus = document.getElementById('eventCoverUploadStatus');
+  if (coverUploadBtn && coverFileInput) {
+    coverUploadBtn.addEventListener('click', () => coverFileInput.click());
+    coverFileInput.addEventListener('change', async () => {
+      const file = coverFileInput.files && coverFileInput.files[0];
+      if (!file) return;
+      coverUploadBtn.disabled = true;
+      if (coverStatus) coverStatus.textContent = 'Caricamento su Google Drive...';
+      try {
+        const url = await uploadImageToDrive(file);
+        coverInput.value = url;
+        coverInput.dispatchEvent(new Event('input'));
+        if (coverStatus) coverStatus.textContent = 'Foto caricata su Google Drive.';
+      } catch (err) {
+        if (coverStatus) coverStatus.textContent = err.message || 'Errore durante il caricamento.';
+      } finally {
+        coverUploadBtn.disabled = false;
+        coverFileInput.value = '';
+      }
+    });
+  }
+
   cancelBtn.addEventListener('click', async () => {
     const ok = await askDestructiveConfirmation({
       title: 'Annullare le modifiche?',
@@ -937,6 +963,57 @@ function renderGalleryAlbumsList() {
     const statusMsg = document.createElement('span');
     statusMsg.className = 'form-hint';
 
+    // Upload multiplo dal dispositivo: apre la libreria foto / archivio
+    // file del telefono o del computer, carica ogni foto su Google Drive
+    // tramite Apps Script e la collega all'album. La textarea resta
+    // come fallback per i link Drive già esistenti.
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/*';
+    fileInput.multiple = true;
+    fileInput.hidden = true;
+
+    const deviceUploadBtn = document.createElement('button');
+    deviceUploadBtn.type = 'button';
+    deviceUploadBtn.className = 'btn btn--secondary btn--sm';
+    deviceUploadBtn.textContent = 'Carica foto dal dispositivo';
+
+    deviceUploadBtn.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', async () => {
+      const files = Array.from(fileInput.files || []).filter((f) => f.type.startsWith('image/'));
+      if (files.length === 0) {
+        statusMsg.textContent = 'Seleziona almeno una foto.';
+        return;
+      }
+      deviceUploadBtn.disabled = true;
+      uploadBtn.disabled = true;
+      try {
+        const { uploaded, failed } = await uploadMultipleImagesToDrive(files, (i, total, name) => {
+          statusMsg.textContent = `Caricamento su Drive ${i}/${total}: ${name}...`;
+        });
+        if (uploaded.length > 0) {
+          await updateDoc(doc(db, 'events', id), {
+            gallery: arrayUnion(...uploaded),
+          });
+          await loadEvents();
+          renderOverview();
+        }
+        statusMsg.textContent =
+          uploaded.length > 0
+            ? `Caricate ${uploaded.length}/${files.length} foto su Google Drive.` +
+              (failed.length > 0 ? ` ${failed.length} non riuscite: ${failed.join('; ')}` : '')
+            : `Nessuna foto caricata. ${failed[0] || 'Verifica l’URL Endpoint Apps Script nella scheda Importa da Facebook (AI).'}`;
+        if (failed.length > 0) console.warn('Upload foto non riusciti:', failed);
+      } catch (err) {
+        statusMsg.textContent = err.message || 'Errore durante il caricamento.';
+      } finally {
+        deviceUploadBtn.disabled = false;
+        uploadBtn.disabled = false;
+        fileInput.value = '';
+      }
+    });
+
     uploadBtn.addEventListener('click', async () => {
       uploadBtn.disabled = true;
       statusMsg.textContent = 'Salvataggio in corso...';
@@ -967,7 +1044,11 @@ function renderGalleryAlbumsList() {
       }
     });
 
-    actionsRow.append(uploadBtn);
+    actionsRow.append(uploadBtn, deviceUploadBtn, fileInput);
+
+    const deviceHint = document.createElement('p');
+    deviceHint.className = 'form-hint';
+    deviceHint.textContent = 'Dal dispositivo puoi selezionare più foto insieme: vengono compresse e caricate automaticamente sul tuo Google Drive, poi collegate a questo album.';
 
     if (isPast && photos.length > 0) {
       const openPublicBtn = document.createElement('a');
@@ -980,7 +1061,7 @@ function renderGalleryAlbumsList() {
     }
 
     actionsRow.appendChild(statusMsg);
-    body.append(textarea, actionsRow);
+    body.append(textarea, actionsRow, deviceHint);
     card.append(head, meta, body);
     list.appendChild(card);
   });
@@ -1411,6 +1492,7 @@ function compressImageForDrive(file, maxDim = 1600, quality = 0.85) {
 async function uploadImageToDrive(file) {
   const endpointUrl =
     localStorage.getItem(AI_ENDPOINT_STORAGE_KEY) ||
+    document.getElementById('aiEndpointUrl')?.value?.trim() ||
     document.getElementById('aiProxyUrl')?.value?.trim() ||
     '';
   if (!endpointUrl) {
@@ -1443,6 +1525,28 @@ async function uploadImageToDrive(file) {
     throw new Error(result?.error || 'Risposta non valida dallo script Google Drive.');
   }
   return result.url;
+}
+
+/* Carica più foto in sequenza su Drive, con progresso.
+   Restituisce { uploaded: string[], failed: string[] }.
+   Sequenziale, non in parallelo: Apps Script ha limiti di quota
+   e un upload alla volta è più affidabile su mobile. */
+async function uploadMultipleImagesToDrive(files, onProgress) {
+  const uploaded = [];
+  const failed = [];
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    if (typeof onProgress === 'function') {
+      onProgress(i + 1, files.length, file.name);
+    }
+    try {
+      const url = await uploadImageToDrive(file);
+      uploaded.push(normalizeImageUrl(url));
+    } catch (err) {
+      failed.push(`${file.name}: ${err.message || 'Errore caricamento.'}`);
+    }
+  }
+  return { uploaded, failed };
 }
 
 function showFeedback(el, message, type) {
