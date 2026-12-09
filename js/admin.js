@@ -77,6 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initNoticeForm();
   initManualSubscriberForm();
   initSubscriberExports();
+  initNewsletterSend();
 });
 
 /* ==========================================================================
@@ -582,6 +583,8 @@ function initEventForm() {
         ...(sourceUrl ? { sourceUrl } : {}),
       };
 
+      const isNewEvent = !editingId;
+      const sendEmailChecked = document.getElementById('eventSendEmail')?.checked;
       if (editingId) {
         await updateDoc(doc(db, 'events', editingId), eventData);
         showFeedback(feedback, 'Modifiche all’evento salvate con successo!', 'success');
@@ -597,6 +600,19 @@ function initEventForm() {
       resetEventForm();
       await loadEvents();
       renderOverview();
+
+      // Email automatica solo per un NUOVO evento, se la casella è spuntata
+      if (isNewEvent && sendEmailChecked) {
+        try {
+          const emailResult = await sendNewsletterEmail({
+            subject: `Nuovo evento: ${title}`,
+            message: `${title}\n${formatItalianDate(dateStart)} • ${location}\n\n${description}\n\nVedi dettagli e locandina sul sito: https://flegreafoodlovers.github.io/eventi.html`,
+          });
+          showFeedback(feedback, `Evento pubblicato! Email inviata a ${emailResult.sent || 0} iscritti.`, 'success');
+        } catch (emailErr) {
+          showFeedback(feedback, 'Evento pubblicato, ma email non inviata: ' + (emailErr.message || ''), 'error');
+        }
+      }
     } catch (err) {
       showFeedback(feedback, err.message || 'Errore durante il salvataggio.', 'error');
     } finally {
@@ -1124,6 +1140,8 @@ function initNoticeForm() {
         ...(sourceUrl ? { sourceUrl } : {}),
       };
 
+      const isNewNotice = !editingNoticeId;
+      const sendNoticeEmailChecked = document.getElementById('noticeSendEmail')?.checked;
       if (editingNoticeId) {
         await updateDoc(doc(db, 'notices', editingNoticeId), noticeData);
         showFeedback(feedback, 'Avviso aggiornato con successo!', 'success');
@@ -1142,6 +1160,19 @@ function initNoticeForm() {
       resetNoticeForm();
       await loadNotices();
       renderOverview();
+
+      // Email automatica solo per un NUOVO avviso, se la casella è spuntata
+      if (isNewNotice && sendNoticeEmailChecked) {
+        try {
+          const emailResult = await sendNewsletterEmail({
+            subject: `Avviso Flegrea Food Lovers: ${title}`,
+            message: `${title}\n\n${message}\n\nLeggi l'avviso sul sito: https://flegreafoodlovers.github.io/avvisi.html`,
+          });
+          showFeedback(feedback, `Avviso pubblicato! Email inviata a ${emailResult.sent || 0} iscritti.`, 'success');
+        } catch (emailErr) {
+          showFeedback(feedback, 'Avviso pubblicato, ma email non inviata: ' + (emailErr.message || ''), 'error');
+        }
+      }
     } catch (err) {
       showFeedback(feedback, 'Errore durante il salvataggio dell’avviso: ' + err.message, 'error');
     } finally {
@@ -1473,6 +1504,95 @@ function initSubscriberExports() {
     a.download = 'iscritti-flegrea-food-lovers.csv';
     a.click();
     URL.revokeObjectURL(url);
+  });
+}
+
+/* ==========================================================================
+   NEWSLETTER EMAIL — invio agli iscritti via Gmail / Apps Script
+   Il sito manda allo script /exec (stesso di Drive e AI) oggetto, testo
+   e lista iscritti; lo script manda 1 email per iscritto con GmailApp.
+   ========================================================================== */
+async function sendNewsletterEmail({ subject, message }) {
+  const endpointUrl = getAiEndpointUrl();
+  if (!endpointUrl) {
+    throw new Error('Endpoint Apps Script non configurato nel codice.');
+  }
+  if (!auth.currentUser) {
+    throw new Error('Sessione scaduta: effettua nuovamente il login.');
+  }
+  if (!subject || !subject.trim() || !message || !message.trim()) {
+    throw new Error('Scrivi oggetto e messaggio dell\'email.');
+  }
+  const recipients = Array.from(
+    new Map(
+      (cachedSubscribers || [])
+        .map((s) => ({ email: String(s.email || '').trim().toLowerCase(), name: String(s.name || '').trim() }))
+        .filter((r) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email))
+        .map((r) => [r.email, r])
+    ).values()
+  );
+  if (recipients.length === 0) {
+    throw new Error('Nessun iscritto con email valida.');
+  }
+  const idToken = await auth.currentUser.getIdToken(true);
+  const response = await fetch(endpointUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      action: 'sendNewsletter',
+      idToken,
+      subject: subject.trim(),
+      message: message.trim(),
+      recipients,
+    }),
+  });
+  if (!response.ok) {
+    throw new Error(`Errore HTTP ${response.status} dallo script Apps Script.`);
+  }
+  const result = await response.json();
+  if (!result || !result.ok) {
+    throw new Error(result?.error || 'Risposta non valida dallo script Apps Script.');
+  }
+  return result;
+}
+
+function initNewsletterSend() {
+  const btn = document.getElementById('sendNewsletterBtn');
+  const subjectInput = document.getElementById('newsletterSubject');
+  const messageInput = document.getElementById('newsletterMessage');
+  const feedback = document.getElementById('newsletterSendFeedback');
+  if (!btn || !subjectInput || !messageInput) return;
+
+  btn.addEventListener('click', async () => {
+    const subject = subjectInput.value.trim();
+    const message = messageInput.value.trim();
+    if (!subject || !message) {
+      showFeedback(feedback, 'Scrivi oggetto e messaggio prima di inviare.', 'error');
+      return;
+    }
+    const count = (cachedSubscribers || []).length;
+    const confirmed = await askDestructiveConfirmation({
+      title: 'Inviare email agli iscritti?',
+      message: `Verrà inviata 1 email a ${count} iscritti con oggetto "${subject}".`,
+      confirmLabel: 'Invia email',
+    });
+    if (!confirmed) return;
+
+    btn.disabled = true;
+    showFeedback(feedback, 'Invio email in corso...', 'success');
+    try {
+      const result = await sendNewsletterEmail({ subject, message });
+      showFeedback(
+        feedback,
+        `Email inviata a ${result.sent || 0} iscritti.` + (result.failed ? ` ${result.failed} non riuscite.` : ''),
+        'success'
+      );
+      messageInput.value = '';
+    } catch (err) {
+      showFeedback(feedback, 'Email non inviata: ' + (err.message || ''), 'error');
+    } finally {
+      btn.disabled = false;
+    }
   });
 }
 

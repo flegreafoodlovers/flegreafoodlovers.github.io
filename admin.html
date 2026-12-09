@@ -308,6 +308,11 @@
                   <textarea id="eventStory" class="form-textarea" placeholder="A evento concluso, puoi scrivere qui com'è andata la serata per la pagina Galleria..."></textarea>
                 </div>
 
+                <label class="form-checkbox">
+                  <input type="checkbox" id="eventSendEmail" checked>
+                  <span><strong>Invia email agli iscritti:</strong> quando pubblico un nuovo evento, manda l'email a tutti gli iscritti. Non viene inviata per le modifiche a un evento già pubblicato.</span>
+                </label>
+
                 <div class="form-actions-row">
                   <button type="submit" class="btn btn--primary" id="eventSubmitBtn">
                     <span>Pubblica Evento sul Sito</span>
@@ -414,6 +419,11 @@
                   <span><strong>Avviso urgente:</strong> mostra nella barra bordeaux in cima a tutte le pagine del sito.</span>
                 </label>
 
+                <label class="form-checkbox">
+                  <input type="checkbox" id="noticeSendEmail" checked>
+                  <span><strong>Invia email agli iscritti:</strong> quando pubblico un nuovo avviso, manda l'email a tutti gli iscritti. Non viene inviata per le modifiche a un avviso già pubblicato.</span>
+                </label>
+
                 <div class="form-actions-row">
                   <button type="submit" class="btn btn--primary" id="noticeSubmitBtn">
                     <span>Pubblica Avviso</span>
@@ -468,6 +478,29 @@
               </div>
             </form>
             <div class="form-feedback" id="manualSubscriberFeedback" role="status"></div>
+          </div>
+
+          <div class="admin-panel" style="margin-bottom: 1.5rem;">
+            <h2 class="admin-panel__title" style="margin-bottom: 0.4rem;">Invia email agli iscritti</h2>
+            <p class="form-hint" style="margin-bottom: 1.15rem;">
+              Manda un'email a tutti gli iscritti con Gmail, tramite lo script Google Apps Script.
+              Una email per iscritto, così nessuno vede gli indirizzi degli altri. In fondo all'email
+              c'è scritto come disiscriversi. Limite Gmail: circa 100 email al giorno con un account gratuito.
+            </p>
+            <div class="form-field">
+              <label for="newsletterSubject" class="form-label">Oggetto *</label>
+              <input type="text" id="newsletterSubject" class="form-input" placeholder="Es. Nuovo evento: Sagra del Vino">
+            </div>
+            <div class="form-field">
+              <label for="newsletterMessage" class="form-label">Messaggio *</label>
+              <textarea id="newsletterMessage" class="form-textarea" rows="4" placeholder="Scrivi qui il testo dell'email..."></textarea>
+            </div>
+            <div class="form-actions-row">
+              <button type="button" class="btn btn--primary" id="sendNewsletterBtn">
+                <span>Invia email a tutti gli iscritti</span>
+              </button>
+            </div>
+            <div class="form-feedback" id="newsletterSendFeedback" role="status"></div>
           </div>
 
           <div class="admin-panel">
