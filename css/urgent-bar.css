@@ -1,0 +1,65 @@
+/* ==========================================================================
+   1. BARRA AVVISI URGENTI (In cima al sito)
+   ========================================================================== */
+.urgent-bar {
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+  padding-block: 0.75rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.urgent-bar[hidden] {
+  display: none;
+}
+
+.urgent-bar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.urgent-bar__content {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  flex: 1;
+}
+
+#urgentBannerText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  #urgentBannerText {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+}
+
+.urgent-bar__badge {
+  background-color: var(--color-accent);
+  color: #FFFFFF;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.urgent-bar__link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  margin-left: 0.35rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+

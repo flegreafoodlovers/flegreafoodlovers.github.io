@@ -1,0 +1,67 @@
+/* ==========================================================================
+   3. SISTEMA PULSANTI UNIFICATO (Tattili e ad alta accessibilità)
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 50px;
+  padding: 0.75rem 1.45rem;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.2;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn--primary {
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+}
+
+.btn--primary:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.btn--secondary {
+  background-color: transparent;
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.btn--secondary:hover {
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+}
+
+.btn--whatsapp {
+  background-color: var(--color-whatsapp);
+  color: #FFFFFF;
+}
+
+.btn--whatsapp:hover {
+  background-color: var(--color-whatsapp-hover);
+}
+
+.btn--sm {
+  min-height: 44px;
+  padding: 0.55rem 1.05rem;
+  font-size: var(--text-sm);
+}
+
+.btn--xs {
+  min-height: 36px;
+  padding: 0.35rem 0.75rem;
+  font-size: var(--text-xs);
+}
+
