@@ -108,7 +108,7 @@ async function loadUrgentBanner() {
       banner.classList.remove('is-empty');
       if (bannerBadge) bannerBadge.hidden = false;
       if (bannerLink) bannerLink.hidden = false;
-      bannerText.textContent = `${urgent.title}: ${urgent.message}`;
+      bannerText.textContent = (urgent.title || '').replace(/[:\s]+$/, '');
     } else {
       banner.classList.add('is-empty');
       if (bannerBadge) bannerBadge.hidden = true;
