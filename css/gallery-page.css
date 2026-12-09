@@ -1,0 +1,177 @@
+/* =========================================================
+   PAGINA GALLERIA & RACCONTI (galleria.html)
+   ========================================================= */
+.gallery-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block: 1.75rem 2rem;
+}
+
+.gallery-select {
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  border: 1px solid rgba(74, 21, 37, 0.22);
+  background-color: #ffffff;
+  color: var(--color-text, #2a1218);
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 500;
+  min-width: 230px;
+}
+
+.gallery-status {
+  padding: 2rem;
+  text-align: center;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid rgba(74, 21, 37, 0.12);
+  color: var(--color-text-muted, #634b52);
+}
+
+.gallery-albums {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+}
+
+.gallery-album-card {
+  background: #ffffff;
+  border-radius: var(--radius-lg, 18px);
+  border: 1px solid rgba(74, 21, 37, 0.14);
+  padding: 1.75rem;
+  box-shadow: 0 10px 28px rgba(42, 18, 24, 0.05);
+}
+
+.gallery-album-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.55rem;
+}
+
+.gallery-count {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-primary, #4a1525);
+  background: rgba(74, 21, 37, 0.07);
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+}
+
+.gallery-album-card__title {
+  margin: 0 0 0.25rem;
+  font-size: 1.45rem;
+  color: var(--color-primary, #4a1525);
+}
+
+.gallery-album-card__location {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--color-text-muted, #634b52);
+}
+
+.gallery-album-card__story {
+  margin: 1rem 0 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(74, 21, 37, 0.1);
+  line-height: 1.65;
+  max-width: 75ch;
+}
+
+.gallery-photos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.85rem;
+  margin-top: 1.35rem;
+}
+
+.gallery-thumb-btn {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: zoom-in;
+  background: #f2ebe1;
+}
+
+.gallery-thumb-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.25s ease;
+}
+
+.gallery-thumb-btn:hover img {
+  transform: scale(1.04);
+}
+
+/* Lightbox Galleria */
+.gallery-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(24, 10, 14, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.gallery-lightbox[hidden] {
+  display: none;
+}
+
+.gallery-lightbox__figure {
+  max-width: 90vw;
+  max-height: 85vh;
+  margin: 0;
+  text-align: center;
+}
+
+.gallery-lightbox__figure img {
+  max-width: 100%;
+  max-height: 76vh;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.gallery-lightbox__figure figcaption {
+  margin-top: 0.75rem;
+  color: #faf6f0;
+  font-size: 0.95rem;
+}
+
+.gallery-lightbox__close,
+.gallery-lightbox__nav {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border: none;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  font-size: 1.4rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gallery-lightbox__close { top: 1.25rem; right: 1.25rem; font-size: 1.8rem; }
+.gallery-lightbox__nav--prev { left: 1.25rem; }
+.gallery-lightbox__nav--next { right: 1.25rem; }
+
+@media (max-width: 640px) {
+  .gallery-album-card { padding: 1.25rem; }
+  .gallery-photos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gallery-select { width: 100%; }
+}
+

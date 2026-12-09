@@ -1,0 +1,83 @@
+/* ==========================================================================
+   11. RESPONSIVE (Tablet 768px & Mobile 390px)
+   ========================================================================== */
+@media (max-width: 960px) {
+
+  .hero__grid,
+  .comm-grid,
+  .newsletter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero {
+    min-height: auto;
+  }
+
+  .hero__media {
+    aspect-ratio: 16 / 10;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+
+  .nav-desktop,
+  .header-actions .btn--whatsapp {
+    display: none;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  .about-pillars {
+    grid-template-columns: 1fr;
+  }
+
+  .events-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gallery-preview {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero__actions .btn,
+  .event-card__actions .btn {
+    width: 100%;
+  }
+}
+
+/* Rispetto delle preferenze utente per riduzione animazioni */
+@media (max-width: 768px) {
+  .xmas-bulb-item:not(:nth-child(3n + 1)) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+

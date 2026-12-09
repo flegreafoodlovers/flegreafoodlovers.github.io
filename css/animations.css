@@ -1,0 +1,136 @@
+/* ==========================================================================
+   ANIMAZIONE ICONA HAMBURGER (3 LINEE -> X) & APERTURA MENU MOBILE
+   ========================================================================== */
+
+/* 1. Transizione fluida sulle 3 linee dell'SVG dentro #menuToggle */
+.menu-toggle svg line {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+
+/* Stato aperto (aria-expanded="true"): la 1ª e la 3ª linea formano una X, la 2ª sparisce */
+.menu-toggle[aria-expanded="true"] svg line:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.menu-toggle[aria-expanded="true"] svg line:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+.menu-toggle[aria-expanded="true"] svg line:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+/* 2. Apertura morbida a tendina del drawer mobile */
+.mobile-drawer {
+  display: block;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  padding-block: 0;
+  border-top-color: transparent;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition:
+    max-height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    padding-block 0.28s ease,
+    visibility 0s linear 0.34s;
+}
+
+.mobile-drawer.is-open {
+  max-height: 440px;
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  padding-block: 1rem 1.25rem;
+  border-top-color: var(--color-border);
+  transition:
+    max-height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.26s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    padding-block 0.28s ease,
+    visibility 0s linear 0s;
+}
+
+/* Rispetto dell'accessibilità per chi preferisce movimento ridotto */
+@media (max-width: 768px) {
+  .xmas-bulb-item:not(:nth-child(3n + 1)) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .menu-toggle svg line,
+  .mobile-drawer {
+    transition: none;
+  }
+}
+
+.urgent-bar {
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+  min-height: 2.35rem;
+  padding-block: 0.55rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition:
+    min-height 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    padding-block 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.urgent-bar.is-empty {
+  min-height: 18px;
+  padding-block: 0;
+}
+
+/* ==========================================================================
+   ANIMAZIONE NATALIZIA (NEVE SOFT)
+   ========================================================================== */
+.snow-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  overflow: hidden;
+}
+
+.snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 248, 235, 0.35) 100%);
+  box-shadow: 0 0 6px rgba(107, 29, 47, 0.12);
+  animation: snowfall linear infinite;
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+  }
+  50% {
+    transform: translate3d(18px, 50vh, 0);
+  }
+  100% {
+    transform: translate3d(-12px, 102vh, 0);
+  }
+}
+
+@media (max-width: 768px) {
+  .xmas-bulb-item:not(:nth-child(3n + 1)) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow-container {
+    display: none;
+  }
+}
+

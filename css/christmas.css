@@ -1,0 +1,211 @@
+/* ==========================================================================
+   14. ATMOSFERA NATALIZIA (Attiva con body.is-christmas dal 1 Dic al 7 Gen)
+   ========================================================================== */
+.xmas-garland {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 38px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 40;
+}
+
+.xmas-garland__wire {
+  display: block;
+  width: 100%;
+  height: 22px;
+}
+
+.xmas-garland__bulbs {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  padding-inline: 10px;
+}
+
+.xmas-bulb-item {
+  position: relative;
+  width: 11px;
+  height: 16px;
+  border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%;
+  transform-origin: top center;
+  animation:
+    xmasSway 3.6s ease-in-out infinite,
+    xmasGlow 2.4s ease-in-out infinite;
+}
+
+.xmas-bulb-item::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 5px;
+  border-radius: 2px 2px 0 0;
+  background-color: #351827;
+}
+
+.xmas-bulb-item::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 3px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.xmas-bulb-item--red {
+  background: radial-gradient(circle at 35% 35%, #ff758f, #d62828 70%);
+  box-shadow: 0 0 10px 2px rgba(214, 40, 40, 0.75);
+}
+
+.xmas-bulb-item--gold {
+  background: radial-gradient(circle at 35% 35%, #fff3b0, #f7b801 70%);
+  box-shadow: 0 0 12px 3px rgba(247, 184, 1, 0.8);
+}
+
+.xmas-bulb-item--green {
+  background: radial-gradient(circle at 35% 35%, #80ed99, #2b9348 70%);
+  box-shadow: 0 0 10px 2px rgba(43, 147, 72, 0.75);
+}
+
+.xmas-bulb-item--warm {
+  background: radial-gradient(circle at 35% 35%, #ffffff, #ffd166 75%);
+  box-shadow: 0 0 12px 3px rgba(255, 209, 102, 0.85);
+}
+
+@keyframes xmasSway {
+  0%, 100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes xmasGlow {
+  0%, 100% {
+    opacity: 1;
+    filter: brightness(1.15);
+  }
+  50% {
+    opacity: 0.48;
+    filter: brightness(0.75);
+  }
+}
+
+/* Decorazione agrifoglio e stelle dorate sul box countdown */
+body.is-christmas .countdown-box {
+  position: relative;
+  overflow: hidden;
+}
+
+body.is-christmas .countdown-box::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 52px;
+  height: 52px;
+  pointer-events: none;
+  opacity: 0.85;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M42 14c-5-2-9 2-7 7 5 2 9-2 7-7z' fill='%232b6e3f'/%3E%3Cpath d='M50 22c2-5-2-9-7-7-2 5 2 9 7 7z' fill='%232b6e3f'/%3E%3Ccircle cx='44' cy='20' r='2.8' fill='%23c92a2a'/%3E%3Ccircle cx='39' cy='23' r='2.3' fill='%23c92a2a'/%3E%3Cpath d='M24 10l1.6 3.4 3.7.5-2.7 2.6.6 3.7-3.2-1.7-3.2 1.7.6-3.7-2.7-2.6 3.7-.5z' fill='%23e09f3e'/%3E%3Cpath d='M53 35l1.1 2.3 2.5.4-1.8 1.8.4 2.5-2.2-1.2-2.2 1.2.4-2.5-1.8-1.8 2.5-.4z' fill='%23e09f3e'/%3E%3C/svg%3E");
+}
+
+/* Bordo festivo e messaggio augurale nel footer */
+body.is-christmas .site-footer {
+  border-top: 3px solid transparent;
+  border-image: repeating-linear-gradient(
+    90deg,
+    #c92a2a 0 18px,
+    #e09f3e 18px 36px,
+    #2b6e3f 36px 54px
+  ) 1;
+}
+
+body.is-christmas .footer-bottom {
+  flex-wrap: wrap;
+}
+
+body.is-christmas .footer-bottom::before {
+  content: "Buone Feste dai Campi Flegrei \2022  Flegrea Food Lovers";
+  display: block;
+  width: 100%;
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-primary);
+  margin-bottom: 0.35rem;
+}
+
+@media (max-width: 768px) {
+  .xmas-bulb-item:not(:nth-child(3n + 1)) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb-item {
+    animation: none;
+    box-shadow: none;
+  }
+
+  .snow-container {
+    display: none;
+  }
+}
+
+/* Fix sezione Comunicazioni / Community (Home) */
+.community-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.community-band>div:first-child {
+  flex: 1 1 420px;
+}
+
+.community-band__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+  flex-shrink: 0;
+}
+
+.btn--light {
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  border: 1.5px solid var(--color-surface);
+}
+
+.btn--light:hover {
+  background-color: var(--color-bg);
+  border-color: var(--color-bg);
+  color: var(--color-primary);
+}
+
+@media (max-width: 768px) {
+  .community-band__actions {
+    width: 100%;
+  }
+
+  .community-band__actions .btn {
+    width: 100%;
+  }
+}
+

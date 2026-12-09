@@ -1,0 +1,100 @@
+/* =========================================================
+   SEZIONI BUS EAV & CUMANA (parcheggi.html)
+   ========================================================= */
+.quick-jump-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.35rem;
+}
+
+.quick-jump-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: var(--color-surface, #ffffff);
+  color: var(--color-primary, #4a1525);
+  border: 1px solid rgba(74, 21, 37, 0.2);
+  font-size: var(--text-sm, 0.9rem);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.quick-jump-pill:hover {
+  background: var(--color-primary, #4a1525);
+  color: #ffffff;
+}
+
+.transport-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--color-surface, #ffffff);
+  border-radius: var(--radius-lg, 16px);
+  border: 1px solid var(--color-border, rgba(74, 21, 37, 0.14));
+  box-shadow: var(--shadow-sm, 0 6px 20px rgba(42, 18, 24, 0.05));
+}
+
+.transport-table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.transport-table th,
+.transport-table td {
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid var(--color-border, rgba(74, 21, 37, 0.1));
+  vertical-align: top;
+  font-size: var(--text-sm, 0.95rem);
+}
+
+.transport-table th {
+  background: var(--color-primary, #4a1525);
+  color: #faf6f0;
+  font-weight: 600;
+}
+
+.transport-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.transport-sub {
+  display: inline-block;
+  margin-top: 0.2rem;
+  font-size: 0.84rem;
+  color: var(--color-text-muted, #634b52);
+}
+
+.transport-footnote {
+  margin-top: 1rem;
+  font-size: var(--text-sm, 0.9rem);
+  color: var(--color-text-muted, #634b52);
+}
+
+.transport-warning {
+  background: #fff6ed;
+  border-left: 5px solid #c95d16;
+  border-top: 1px solid rgba(201, 93, 22, 0.24);
+  border-right: 1px solid rgba(201, 93, 22, 0.24);
+  border-bottom: 1px solid rgba(201, 93, 22, 0.24);
+  border-radius: var(--radius-md, 12px);
+  padding: 1.2rem 1.35rem;
+  color: #3b1d14;
+}
+
+.transport-warning__title {
+  font-weight: 700;
+  font-size: 1.02rem;
+  color: #9e3d06;
+  margin-bottom: 0.35rem;
+}
+
+.transport-warning p {
+  margin: 0;
+  font-size: var(--text-sm, 0.95rem);
+  line-height: 1.55;
+}
+

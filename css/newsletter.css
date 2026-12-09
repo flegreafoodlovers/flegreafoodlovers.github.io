@@ -1,0 +1,98 @@
+/* ==========================================================================
+   9. NEWSLETTER EMAIL (Fascia Bordeaux FFL)
+   ========================================================================== */
+.newsletter-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.newsletter__text {
+  color: rgba(255, 255, 255, 0.9);
+  margin-top: 0.75rem;
+  max-width: 48ch;
+}
+
+.newsletter-form {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  padding: 1.75rem;
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form-label {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.form-input {
+  min-height: 48px;
+  padding: 0.65rem 0.95rem;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg);
+  font-size: 1rem;
+}
+
+.form-input:focus {
+  border-color: var(--color-primary);
+  background-color: #FFFFFF;
+}
+
+.form-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.form-checkbox input {
+  width: 20px;
+  height: 20px;
+  margin-top: 0.15rem;
+  accent-color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+/* Campo honeypot invisibile anti-spam */
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.form-feedback {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  display: none;
+}
+
+.form-feedback.is-success {
+  display: block;
+  background-color: #E8F7EE;
+  color: #145A32;
+}
+
+.form-feedback.is-error {
+  display: block;
+  background-color: #FDEDEC;
+  color: #922B21;
+}
+
