@@ -292,7 +292,7 @@ export function applySiteAssets() {
 }
 
 /**
- * Formatta una data ISO o oggetto Date in italiano leggibile (es. "Sabato 12 Dicembre • Ore 20:00")
+ * Formatta una data ISO o oggetto Date in italiano leggibile (es. "Sabato 12 Dicembre 2026 • Ore 20:00")
  */
 export function formatItalianDate(dateInput) {
   const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
@@ -302,6 +302,7 @@ export function formatItalianDate(dateInput) {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
+    year: 'numeric',
   });
 
   const timeFormatter = new Intl.DateTimeFormat('it-IT', {
