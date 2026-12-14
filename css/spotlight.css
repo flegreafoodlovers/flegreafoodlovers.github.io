@@ -193,7 +193,7 @@
   }
 
   .hero-spotlight__media img {
-    object-fit: cover;
+    object-fit: contain;
   }
 
   .hero-spotlight__body {
