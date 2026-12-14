@@ -679,3 +679,40 @@
   }
 }
 
+/* X di chiusura perfettamente centrata: due barrette incrociate al posto del carattere ×,
+   che ogni dispositivo disegna leggermente fuori centro. Vale per dettaglio evento,
+   foto in galleria e Quizzettone. */
+button.event-modal__close,
+button.gallery-lightbox__close,
+button.quiz-modal__close {
+  font-size: 0;
+  padding: 0;
+}
+
+button.event-modal__close::before,
+button.event-modal__close::after,
+button.gallery-lightbox__close::before,
+button.gallery-lightbox__close::after,
+button.quiz-modal__close::before,
+button.quiz-modal__close::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 2px;
+  border-radius: 999px;
+  background-color: currentColor;
+}
+
+button.event-modal__close::before,
+button.gallery-lightbox__close::before,
+button.quiz-modal__close::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+button.event-modal__close::after,
+button.gallery-lightbox__close::after,
+button.quiz-modal__close::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
