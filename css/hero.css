@@ -459,3 +459,55 @@
     opacity: 1;
   }
 }
+
+/* Correzione: niente nome del luogo, foto intera (campanile visibile) */
+.hero-bg__caption {
+  display: none;
+}
+
+.hero-bg__img {
+  object-fit: contain;
+  object-position: right center;
+  animation-name: heroBgFade;
+}
+
+.hero-bg__img--piazza,
+.hero-bg__img--acquamorta {
+  object-position: right center;
+}
+
+@keyframes heroBgFade {
+  0% { opacity: 0; }
+  6% { opacity: 1; }
+  46% { opacity: 1; }
+  54% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* Sfumatura più corta: copre solo la zona della scritta, il resto della foto si vede */
+.hero-bg::after {
+  background: linear-gradient(
+    90deg,
+    #FAF6F0 0%,
+    rgba(250, 246, 240, 0.96) 30%,
+    rgba(250, 246, 240, 0.62) 46%,
+    rgba(250, 246, 240, 0.16) 62%,
+    rgba(250, 246, 240, 0) 74%
+  );
+}
+
+@media (max-width: 768px) {
+  .hero-bg__img {
+    object-position: right center;
+  }
+
+  .hero-bg::after {
+    background: linear-gradient(
+      90deg,
+      rgba(250, 246, 240, 0.98) 0%,
+      rgba(250, 246, 240, 0.9) 42%,
+      rgba(250, 246, 240, 0.38) 68%,
+      rgba(250, 246, 240, 0.05) 88%
+    );
+  }
+}
