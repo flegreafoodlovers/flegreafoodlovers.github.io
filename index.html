@@ -59,7 +59,7 @@
   <link rel="stylesheet" href="css/urgent-bar.css">
   <link rel="stylesheet" href="css/header.css">
   <link rel="stylesheet" href="css/buttons.css">
-  <link rel="stylesheet" href="css/hero.css">
+  <link rel="stylesheet" href="css/hero.css?v=20261221">
   <link rel="stylesheet" href="css/sections.css">
   <link rel="stylesheet" href="css/events-grid.css">
   <link rel="stylesheet" href="css/notices.css">
@@ -96,7 +96,7 @@
   
 
   <main>
-    <!-- 3. HERO SECTION (1 sezione per viewport: Manifesto + Card Evento Reale in Primo Piano) -->
+    <!-- 3. HERO SECTION (frase, illustrazioni animate di Monte di Procida, evento sotto) -->
     <section class="hero hero--editorial">
       <div class="wrap hero__grid">
         <div class="hero-enter">
@@ -104,7 +104,19 @@
           <p class="hero__lead">
             Degustazioni, sagre e incontri itineranti a Monte di Procida, dal pomodoro cannellino alla Falanghina, per valorizzare ricette, prodotti e storie dei Campi Flegrei.
           </p>
+        </div>
 
+        <!-- Illustrazioni stilizzate che si alternano con animazione -->
+        <figure class="hero-illustration hero-enter" aria-label="Monte di Procida illustrata: la piazza e Acquamorta con l'isolotto">
+          <img class="hero-illustration__img hero-illustration__img--piazza" src="assets/img/piazza-monte-di-procida.svg?v=20261221" alt="Illustrazione della piazza di Monte di Procida con la chiesa">
+          <img class="hero-illustration__img hero-illustration__img--acquamorta" src="assets/img/acquamorta-isolotto.svg?v=20261221" alt="Illustrazione del porto di Acquamorta con l'isolotto" loading="lazy">
+          <figcaption class="hero-illustration__caption" aria-hidden="true">
+            <span class="hero-illustration__caption-text hero-illustration__caption-text--piazza">La piazza di Monte di Procida</span>
+            <span class="hero-illustration__caption-text hero-illustration__caption-text--acquamorta">Acquamorta e l'isolotto</span>
+          </figcaption>
+        </figure>
+
+        <div class="hero-event-row">
           <!-- Box Countdown Dinamico -->
           <div class="countdown-box" id="countdownBox" aria-live="polite">
             <div class="countdown-box__header">
@@ -130,9 +142,8 @@
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Card Evento Reale in Primo Piano (popolata automaticamente da Firestore) -->
+        <!-- Card Evento sotto le illustrazioni (popolata automaticamente da Firestore) -->
         <aside class="hero-spotlight hero-enter" id="heroSpotlightCard" aria-label="Evento in evidenza">
           <div class="hero-spotlight__media" id="heroSpotlightMedia">
             <img
@@ -157,6 +168,7 @@
             </div>
           </div>
         </aside>
+        </div>
       </div>
     </section>
 
