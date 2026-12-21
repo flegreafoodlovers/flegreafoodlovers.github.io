@@ -154,454 +154,42 @@
   }
 }
 
-
-/* Home: frase in alto, una grande illustrazione animata sotto, evento dopo */
-.hero__grid {
-  grid-template-columns: 1fr;
-  align-items: start;
-  gap: clamp(1.5rem, 3.5vw, 2.5rem);
+/* Sezione illustrazioni: foto intere a tutto schermo che si alternano
+   e appaiono scorrendo, come disegnate a mano */
+.draw-section {
+  background-color: #FCF6E9;
+  padding-block: 0;
 }
 
-.hero__title {
-  max-width: 18ch;
-}
-
-.hero__lead {
-  max-width: 68ch;
-  margin-bottom: 0;
-}
-
-.hero-illustration {
+.draw-stage {
+  --draw: 1;
   position: relative;
   margin: 0;
-  aspect-ratio: 21 / 9;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 92vh;
   overflow: hidden;
-  background-color: #FAF3E8;
-  box-shadow: var(--shadow-card);
+  opacity: calc(0.3 + var(--draw) * 0.7);
+  -webkit-mask-image: linear-gradient(90deg, black calc(var(--draw) * 118% - 18%), transparent calc(var(--draw) * 118%));
+  mask-image: linear-gradient(90deg, black calc(var(--draw) * 118% - 18%), transparent calc(var(--draw) * 118%));
 }
 
-.hero-illustration__img {
+.draw-stage__img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  animation: heroIllustrationFade 14s ease-in-out infinite;
-  will-change: opacity, transform;
-}
-
-.hero-illustration__img--piazza {
-  object-position: center 32%;
-  animation-delay: 0s;
-}
-
-.hero-illustration__img--acquamorta {
-  object-position: center 48%;
-  animation-delay: 7s;
-}
-
-@keyframes heroIllustrationFade {
-  0% { opacity: 0; transform: scale(1.015); }
-  6% { opacity: 1; }
-  46% { opacity: 1; }
-  54% { opacity: 0; transform: scale(1.045); }
-  100% { opacity: 0; transform: scale(1.045); }
-}
-
-.hero-illustration__caption {
-  position: absolute;
-  left: 1rem;
-  bottom: 1rem;
-  z-index: 2;
-  min-width: 13rem;
-  min-height: 2.4rem;
-  padding: 0.55rem 0.9rem;
-  border-radius: 999px;
-  background-color: rgba(250, 246, 240, 0.88);
-  color: var(--color-primary);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  backdrop-filter: blur(6px);
-}
-
-.hero-illustration__caption-text {
-  position: absolute;
-  left: 0.9rem;
-  top: 50%;
-  transform: translateY(-50%);
-  white-space: nowrap;
-  opacity: 0;
-  animation: heroIllustrationCaption 14s ease-in-out infinite;
-}
-
-.hero-illustration__caption-text--acquamorta {
-  animation-delay: 7s;
-}
-
-@keyframes heroIllustrationCaption {
-  0% { opacity: 0; }
-  6% { opacity: 1; }
-  46% { opacity: 1; }
-  54% { opacity: 0; }
-  100% { opacity: 0; }
-}
-
-.hero-event-row {
-  display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  align-items: stretch;
-  gap: clamp(1.25rem, 3vw, 2rem);
-}
-
-.hero-event-row .countdown-box {
-  margin-bottom: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.hero-event-row .hero-spotlight {
-  flex-direction: row;
-}
-
-.hero-event-row .hero-spotlight__media {
-  flex: 0 0 42%;
-  aspect-ratio: auto;
-  min-height: 100%;
-}
-
-.hero-event-row .hero-spotlight__body {
-  flex: 1;
-  justify-content: center;
-}
-
-@media (max-width: 768px) {
-  .hero-illustration {
-    aspect-ratio: 4 / 3;
-    border-radius: var(--radius-md);
-  }
-
-  .hero-illustration__caption {
-    left: 0.75rem;
-    bottom: 0.75rem;
-    min-width: 11.5rem;
-  }
-
-  .hero-event-row {
-    grid-template-columns: 1fr;
-  }
-
-  .hero-event-row .hero-spotlight {
-    flex-direction: column;
-  }
-
-  .hero-event-row .hero-spotlight__media {
-    flex: none;
-    aspect-ratio: 4 / 3;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-illustration__img,
-  .hero-illustration__caption-text {
-    animation: none;
-  }
-
-  .hero-illustration__img--piazza,
-  .hero-illustration__caption-text--piazza {
-    opacity: 1;
-  }
-}
-
-/* Effetto tipo Ditelo con i Fiori: foto a destra che sfuma verso sinistra,
-   scritta sopra la parte sfumata. Le due illustrazioni si alternano. */
-.hero--illustrated {
-  position: relative;
-  overflow: hidden;
-  min-height: clamp(500px, 68vh, 660px);
-  display: flex;
-  align-items: center;
-  padding-block: clamp(3rem, 6vw, 5rem);
-}
-
-.hero-bg {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  z-index: 0;
-}
-
-.hero-bg__img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  animation: heroIllustrationFade 14s ease-in-out infinite;
-  will-change: opacity, transform;
-}
-
-.hero-bg__img--piazza {
-  object-position: 78% 32%;
-}
-
-.hero-bg__img--acquamorta {
-  object-position: 72% 48%;
-  animation-delay: 7s;
-}
-
-/* Sfumatura crema da sinistra verso destra: la scritta resta leggibile */
-.hero-bg::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(
-    90deg,
-    #FAF6F0 0%,
-    rgba(250, 246, 240, 0.97) 32%,
-    rgba(250, 246, 240, 0.72) 52%,
-    rgba(250, 246, 240, 0.18) 74%,
-    rgba(250, 246, 240, 0) 88%
-  );
-}
-
-.hero--illustrated .hero__grid {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-}
-
-.hero--illustrated .hero__title {
-  max-width: 13ch;
-}
-
-.hero--illustrated .hero__lead {
-  max-width: 46ch;
-}
-
-.hero-bg__caption {
-  position: absolute;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 2;
-  min-width: 13rem;
-  min-height: 2.4rem;
-  padding: 0.55rem 0.9rem;
-  border-radius: 999px;
-  background-color: rgba(250, 246, 240, 0.88);
-  color: var(--color-primary);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  backdrop-filter: blur(6px);
-}
-
-.hero-bg__caption-text {
-  position: absolute;
-  left: 0.9rem;
-  top: 50%;
-  transform: translateY(-50%);
-  white-space: nowrap;
-  opacity: 0;
-  animation: heroIllustrationCaption 14s ease-in-out infinite;
-}
-
-.hero-bg__caption-text--acquamorta {
-  animation-delay: 7s;
-}
-
-.hero-event-section {
-  padding-block: clamp(1.75rem, 4vw, 2.75rem);
-}
-
-@media (max-width: 768px) {
-  .hero--illustrated {
-    min-height: 540px;
-    align-items: flex-start;
-    padding-block: 2.25rem 3rem;
-  }
-
-  .hero-bg__img--piazza {
-    object-position: 68% 30%;
-  }
-
-  .hero-bg__img--acquamorta {
-    object-position: 62% 45%;
-  }
-
-  .hero-bg::after {
-    background: linear-gradient(
-      90deg,
-      rgba(250, 246, 240, 0.98) 0%,
-      rgba(250, 246, 240, 0.92) 48%,
-      rgba(250, 246, 240, 0.45) 78%,
-      rgba(250, 246, 240, 0.12) 100%
-    );
-  }
-
-  .hero--illustrated .hero__lead {
-    max-width: 34ch;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-bg__img,
-  .hero-bg__caption-text {
-    animation: none;
-  }
-
-  .hero-bg__img--piazza,
-  .hero-bg__caption-text--piazza {
-    opacity: 1;
-  }
-}
-
-/* Correzione: niente nome del luogo, foto intera (campanile visibile) */
-.hero-bg__caption {
-  display: none;
-}
-
-.hero-bg__img {
   object-fit: contain;
-  object-position: right center;
-  animation-name: heroBgFade;
+  object-position: center;
+  opacity: 0;
+  animation: drawStageFade 12s ease-in-out infinite;
 }
 
-.hero-bg__img--piazza,
-.hero-bg__img--acquamorta {
-  object-position: right center;
-}
+.draw-stage__img--piazza { animation-delay: 0s; }
+.draw-stage__img--acquamorta { animation-delay: 4s; }
+.draw-stage__img--costa { animation-delay: 8s; }
 
-@keyframes heroBgFade {
-  0% { opacity: 0; }
-  6% { opacity: 1; }
-  46% { opacity: 1; }
-  54% { opacity: 0; }
-  100% { opacity: 0; }
-}
-
-/* Sfumatura più corta: copre solo la zona della scritta, il resto della foto si vede */
-.hero-bg::after {
-  background: linear-gradient(
-    90deg,
-    #FAF6F0 0%,
-    rgba(250, 246, 240, 0.96) 30%,
-    rgba(250, 246, 240, 0.62) 46%,
-    rgba(250, 246, 240, 0.16) 62%,
-    rgba(250, 246, 240, 0) 74%
-  );
-}
-
-@media (max-width: 768px) {
-  .hero-bg__img {
-    object-position: right center;
-  }
-
-  .hero-bg::after {
-    background: linear-gradient(
-      90deg,
-      rgba(250, 246, 240, 0.98) 0%,
-      rgba(250, 246, 240, 0.9) 42%,
-      rgba(250, 246, 240, 0.38) 68%,
-      rgba(250, 246, 240, 0.05) 88%
-    );
-  }
-}
-
-/* Rifacimento hero: illustrazione intera a destra con bordi sfumati,
-   niente rettangolo, niente velo sopra tutta la foto */
-.hero--illustrated {
-  min-height: clamp(520px, 66vh, 640px);
-}
-
-.hero-bg {
-  left: 34%;
-  right: 0;
-  top: 0;
-  bottom: 0;
-}
-
-.hero-bg::after {
-  background: none;
-}
-
-.hero-bg__img {
-  object-fit: contain;
-  object-position: right center;
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent 0%, black 30%, black 97%, transparent 100%),
-    linear-gradient(180deg, transparent 0%, black 7%, black 90%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(90deg, transparent 0%, black 30%, black 97%, transparent 100%),
-    linear-gradient(180deg, transparent 0%, black 7%, black 90%, transparent 100%);
-  mask-composite: intersect;
-}
-
-.hero--illustrated .hero__lead {
-  max-width: 42ch;
-}
-
-/* Se non c'è un prossimo evento il countdown sparisce:
-   la scheda evento si centra invece di restare mezza vuota a sinistra */
-.hero-event-row:has(> .countdown-box[hidden]) .hero-spotlight {
-  grid-column: 1 / -1;
-  width: min(780px, 100%);
-  justify-self: center;
-}
-
-@media (max-width: 768px) {
-  .hero--illustrated {
-    min-height: 0;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    padding-block: 2rem 0;
-  }
-
-  .hero--illustrated .hero__grid {
-    order: 1;
-  }
-
-  .hero-bg {
-    order: 2;
-    position: relative;
-    left: auto;
-    right: auto;
-    width: 100%;
-    height: clamp(240px, 62vw, 340px);
-    margin-top: 1.25rem;
-  }
-
-  .hero-bg__img {
-    object-position: center;
-    -webkit-mask-image:
-      linear-gradient(90deg, transparent 0%, black 6%, black 94%, transparent 100%),
-      linear-gradient(180deg, transparent 0%, black 14%, black 92%, transparent 100%);
-    mask-image:
-      linear-gradient(90deg, transparent 0%, black 6%, black 94%, transparent 100%),
-      linear-gradient(180deg, transparent 0%, black 14%, black 92%, transparent 100%);
-  }
-
-  .hero--illustrated .hero__lead {
-    max-width: none;
-  }
-}
-
-/* Tre illustrazioni che si alternano: piazza, Acquamorta, costa */
-.hero-bg__img {
-  animation: heroBgFade3 21s ease-in-out infinite;
-}
-
-.hero-bg__img--piazza { animation-delay: 0s; }
-.hero-bg__img--acquamorta { animation-delay: 7s; }
-.hero-bg__img--costa { animation-delay: 14s; }
-
-@keyframes heroBgFade3 {
+@keyframes drawStageFade {
   0% { opacity: 0; }
   4% { opacity: 1; }
   29% { opacity: 1; }
@@ -610,34 +198,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-bg__img { animation: none; }
-  .hero-bg__img--piazza { opacity: 1; }
-  .hero-bg__img--acquamorta,
-  .hero-bg__img--costa { opacity: 0; }
-}
-
-/* Come da schizzo: a sinistra vuoto, poi una fascia stretta di sfumatura,
-   a destra la foto intera e chiara */
-@media (min-width: 769px) {
-  .hero-bg {
-    left: 30%;
+  .draw-stage {
+    --draw: 1 !important;
+    opacity: 1;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
-  .hero-bg__img {
-    -webkit-mask-image:
-      linear-gradient(90deg, transparent 0%, black 12%, black 98%, transparent 100%),
-      linear-gradient(180deg, transparent 0%, black 5%, black 93%, transparent 100%);
-    mask-image:
-      linear-gradient(90deg, transparent 0%, black 12%, black 98%, transparent 100%),
-      linear-gradient(180deg, transparent 0%, black 5%, black 93%, transparent 100%);
-  }
-
-  .hero--illustrated .hero__lead {
-    max-width: 34ch;
-  }
-}
-
-/* Solo prima sezione home: fondo uguale a quello delle illustrazioni */
-.hero--illustrated {
-  background-color: #FCF6E9;
+  .draw-stage__img { animation: none; }
+  .draw-stage__img--piazza { opacity: 1; }
 }

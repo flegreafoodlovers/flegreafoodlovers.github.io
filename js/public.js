@@ -387,3 +387,31 @@ function initNewsletterForm() {
     }
   });
 }
+/* Illustrazioni home: appaiono scorrendo, come disegnate a mano */
+(function initDrawPhotos() {
+  const imgs = document.querySelectorAll('.draw-stage');
+  if (!imgs.length) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  let ticking = false;
+  function update() {
+    ticking = false;
+    const vh = window.innerHeight || 1;
+    imgs.forEach((img) => {
+      const rect = img.getBoundingClientRect();
+      const start = vh * 0.98;
+      const end = vh * 0.32;
+      const progress = Math.min(1, Math.max(0, (start - rect.top) / (start - end)));
+      img.style.setProperty('--draw', progress.toFixed(3));
+    });
+  }
+  function requestUpdate() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(update);
+    }
+  }
+  window.addEventListener('scroll', requestUpdate, { passive: true });
+  window.addEventListener('resize', requestUpdate);
+  update();
+})();
