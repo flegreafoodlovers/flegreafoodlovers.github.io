@@ -615,3 +615,24 @@
   .hero-bg__img--acquamorta,
   .hero-bg__img--costa { opacity: 0; }
 }
+
+/* Come da schizzo: a sinistra vuoto, poi una fascia stretta di sfumatura,
+   a destra la foto intera e chiara */
+@media (min-width: 769px) {
+  .hero-bg {
+    left: 30%;
+  }
+
+  .hero-bg__img {
+    -webkit-mask-image:
+      linear-gradient(90deg, transparent 0%, black 12%, black 98%, transparent 100%),
+      linear-gradient(180deg, transparent 0%, black 5%, black 93%, transparent 100%);
+    mask-image:
+      linear-gradient(90deg, transparent 0%, black 12%, black 98%, transparent 100%),
+      linear-gradient(180deg, transparent 0%, black 5%, black 93%, transparent 100%);
+  }
+
+  .hero--illustrated .hero__lead {
+    max-width: 34ch;
+  }
+}
