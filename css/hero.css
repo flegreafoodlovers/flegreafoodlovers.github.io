@@ -164,10 +164,10 @@
 .draw-stage {
   --draw: 1;
   position: relative;
-  margin: 0;
-  width: 100%;
+  margin: 0 auto;
+  width: min(880px, 92%);
   aspect-ratio: 4 / 3;
-  max-height: 92vh;
+  max-height: 72vh;
   overflow: hidden;
   opacity: calc(0.3 + var(--draw) * 0.7);
   -webkit-mask-image: linear-gradient(90deg, black calc(var(--draw) * 118% - 18%), transparent calc(var(--draw) * 118%));
