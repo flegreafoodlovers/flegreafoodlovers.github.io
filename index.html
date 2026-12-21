@@ -59,7 +59,7 @@
   <link rel="stylesheet" href="css/urgent-bar.css">
   <link rel="stylesheet" href="css/header.css">
   <link rel="stylesheet" href="css/buttons.css">
-  <link rel="stylesheet" href="css/hero.css?v=20261221">
+  <link rel="stylesheet" href="css/hero.css?v=20261221-2">
   <link rel="stylesheet" href="css/sections.css">
   <link rel="stylesheet" href="css/events-grid.css">
   <link rel="stylesheet" href="css/notices.css">
@@ -97,7 +97,16 @@
 
   <main>
     <!-- 3. HERO SECTION (frase, illustrazioni animate di Monte di Procida, evento sotto) -->
-    <section class="hero hero--editorial">
+    <section class="hero hero--editorial hero--illustrated">
+        <!-- Illustrazioni di sfondo a destra, sfumate verso sinistra sotto la scritta -->
+        <figure class="hero-bg" aria-label="Monte di Procida illustrata: la piazza e Acquamorta con l'isolotto">
+          <img class="hero-bg__img hero-bg__img--piazza" src="assets/img/piazza-monte-di-procida.svg?v=20261221" alt="Illustrazione della piazza di Monte di Procida con la chiesa">
+          <img class="hero-bg__img hero-bg__img--acquamorta" src="assets/img/acquamorta-isolotto.svg?v=20261221" alt="Illustrazione del porto di Acquamorta con l'isolotto" loading="lazy">
+          <figcaption class="hero-bg__caption" aria-hidden="true">
+            <span class="hero-bg__caption-text hero-bg__caption-text--piazza">La piazza di Monte di Procida</span>
+            <span class="hero-bg__caption-text hero-bg__caption-text--acquamorta">Acquamorta e l'isolotto</span>
+          </figcaption>
+        </figure>
       <div class="wrap hero__grid">
         <div class="hero-enter">
           <h1 class="hero__title">Sapori flegrei, radici da custodire.</h1>
@@ -106,16 +115,13 @@
           </p>
         </div>
 
-        <!-- Illustrazioni stilizzate che si alternano con animazione -->
-        <figure class="hero-illustration hero-enter" aria-label="Monte di Procida illustrata: la piazza e Acquamorta con l'isolotto">
-          <img class="hero-illustration__img hero-illustration__img--piazza" src="assets/img/piazza-monte-di-procida.svg?v=20261221" alt="Illustrazione della piazza di Monte di Procida con la chiesa">
-          <img class="hero-illustration__img hero-illustration__img--acquamorta" src="assets/img/acquamorta-isolotto.svg?v=20261221" alt="Illustrazione del porto di Acquamorta con l'isolotto" loading="lazy">
-          <figcaption class="hero-illustration__caption" aria-hidden="true">
-            <span class="hero-illustration__caption-text hero-illustration__caption-text--piazza">La piazza di Monte di Procida</span>
-            <span class="hero-illustration__caption-text hero-illustration__caption-text--acquamorta">Acquamorta e l'isolotto</span>
-          </figcaption>
-        </figure>
 
+      </div>
+    </section>
+
+    <!-- Evento e countdown sotto la hero -->
+    <section class="hero-event-section">
+      <div class="wrap">
         <div class="hero-event-row">
           <!-- Box Countdown Dinamico -->
           <div class="countdown-box" id="countdownBox" aria-live="polite">
